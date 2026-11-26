@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p2_fluxos_f_municipio_dim_res",
   "position": {
-    "x": 512,
+    "x": 502,
     "y": 84,
     "z": 11000,
     "height": 80,
-    "width": 250,
+    "width": 230,
     "tabOrder": 11000
   },
   "visual": {

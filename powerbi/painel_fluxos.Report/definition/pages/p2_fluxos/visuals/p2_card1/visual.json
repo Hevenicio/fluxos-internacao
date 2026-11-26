@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p2_card1",
   "position": {
-    "x": 774,
+    "x": 744,
     "y": 84,
     "z": 12000,
     "height": 80,
-    "width": 155,
+    "width": 165,
     "tabOrder": 12000
   },
   "visual": {
@@ -28,7 +28,7 @@
               },
               "queryRef": "_Medidas.Internações",
               "nativeQueryRef": "Internações",
-              "displayName": "Internações dos moradores"
+              "displayName": "Internações"
             }
           ]
         }

@@ -280,7 +280,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "7L"
+                  "Value": "4L"
                 }
               }
             },
