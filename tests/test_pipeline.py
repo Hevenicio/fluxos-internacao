@@ -57,8 +57,8 @@ def test_baixar_pede_cada_arquivo_uma_vez(cfg, tmp_path):
 
     cfg.anos = [2023, 2024]
     status = baixar(cfg, cliente=Falso())
-    # DF e GO, 2023-01 a 2025-03: 27 competências por UF, sem repetir as de 2024
-    assert len(Falso.pedidos) == len(set(Falso.pedidos)) == 54
+    # DF e GO, 2023-01 a 2025-06: 30 competências por UF, sem repetir as de 2024
+    assert len(Falso.pedidos) == len(set(Falso.pedidos)) == 60
     assert (status["status"] == "baixado").all()
 
 

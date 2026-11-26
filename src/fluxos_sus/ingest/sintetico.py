@@ -157,7 +157,9 @@ def gerar(ano: int = 2024, meses_extras: int = 3, n: int = 30_000, semente: int 
     df = df[df["_uf"].isin(["DF", "GO"])]
     validas = {(a, m) for a in (ano, ano + 1) for m in range(1, 13)
                if a == ano or m <= meses_extras}
-    arquivos = {}
+    # Todo mês do período tem arquivo, mesmo sem nenhuma AIH (como no FTP)
+    vazio = df.drop(columns="_uf").iloc[0:0]
+    arquivos = {nome_arquivo(uf, a, m): vazio for uf in ("DF", "GO") for a, m in sorted(validas)}
     for (uf, a, m), parte in df.groupby(["_uf", "ANO_CMPT", "MES_CMPT"]):
         if (int(a), int(m)) in validas:
             arquivos[nome_arquivo(uf, int(a), int(m))] = parte.drop(columns="_uf").reset_index(drop=True)

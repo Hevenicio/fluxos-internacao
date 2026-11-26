@@ -42,7 +42,7 @@ informa quantas linhas cada uma removeu.
 | Só AIH principal (`IDENT = 1`) | AIHs de continuação (3) e de longa permanência (5) repetem a mesma internação |
 | A mesma AIH em mais de uma competência conta uma vez, a mais recente | AIHs rejeitadas são reapresentadas em meses seguintes |
 | O ano é o da data de internação (`DT_INTER`), não o da competência | A competência é o mês de apresentação da conta, não o da internação |
-| Para cada ano, também são lidos os 3 primeiros meses de competência do ano seguinte | Uma internação de dezembro pode ser apresentada em janeiro ou fevereiro |
+| Para cada ano, também são lidos os 6 primeiros meses de competência do ano seguinte | Uma internação de dezembro pode ser apresentada meses depois; em 2024, ainda havia internações do ano nos arquivos de março de 2025 |
 | Município com 6 dígitos; código ignorado (`xx0000`, `000000`, `999999`) fica de fora | Sem origem ou destino não há fluxo; a quantidade removida aparece no relatório |
 
 Se alguma competência ainda não foi publicada no FTP, o ano sai marcado como preliminar.
