@@ -6,6 +6,8 @@
     python -m fluxos_sus matriz      # matriz origem-destino e estudo de caso (outputs/)
     python -m fluxos_sus executar    # baixar + preparar + matriz
     python -m fluxos_sus demo        # tudo acima com DADOS SINTÉTICOS (sem FTP), em outputs/demo
+
+    --ufs todas --anos 2024          # troca as UFs e os anos do settings.yaml nesta execução
 """
 
 from __future__ import annotations
@@ -44,6 +46,9 @@ def main(argv=None) -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("comando", choices=["verificar", "baixar", "preparar", "matriz", "executar", "demo"])
     ap.add_argument("--config", default=None, help="caminho do settings.yaml")
+    ap.add_argument("--ufs", default=None,
+                    help='UFs de hospital, substituindo as do settings.yaml: "DF,GO" ou "todas"')
+    ap.add_argument("--anos", default=None, help='anos de internação: "2024" ou "2010-2024"')
     ap.add_argument("--refazer", action="store_true", help="baixar/executar: ignora o cache e baixa de novo")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
@@ -56,7 +61,7 @@ def main(argv=None) -> None:
     from fluxos_sus import pipeline
     from fluxos_sus.preparar import baixar, preparar
 
-    cfg = carregar_config(args.config)
+    cfg = carregar_config(args.config, ufs=args.ufs, anos=args.anos)
     if args.comando == "verificar":
         raise SystemExit(0 if pipeline.verificar(cfg) else 1)
     if args.comando == "baixar":

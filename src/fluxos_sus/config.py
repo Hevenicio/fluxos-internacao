@@ -60,19 +60,43 @@ def _resolver(caminho: str, base: Path) -> Path:
     return p if p.is_absolute() else base / p
 
 
-def carregar_config(caminho: str | Path | None = None) -> Config:
+def validar_ufs(ufs: list[str] | str) -> list[str]:
+    """Siglas em maiúsculas; "todas" (ou "BR") vira as 27 UFs."""
+    if isinstance(ufs, str):
+        ufs = [u for u in ufs.replace(";", ",").split(",") if u.strip()]
+    ufs = [u.strip().upper() for u in ufs]
+    if ufs in (["TODAS"], ["BR"]):
+        return list(UFS_BRASIL)
+    desconhecidas = sorted(set(ufs) - set(UFS_BRASIL))
+    if desconhecidas:
+        raise ValueError(f"UFs desconhecidas: {desconhecidas}")
+    return [u for u in UFS_BRASIL if u in ufs]
+
+
+def validar_anos(anos: list[int] | str) -> list[int]:
+    """Lista de anos; aceita texto como "2024" ou "2010-2024"."""
+    if isinstance(anos, str):
+        lista = []
+        for parte in anos.replace(";", ",").split(","):
+            ini, _, fim = parte.strip().partition("-")
+            lista += list(range(int(ini), int(fim or ini) + 1))
+        anos = lista
+    anos = sorted({int(a) for a in anos})
+    if anos and anos[0] < 2008:
+        raise ValueError("Os arquivos RD no formato atual começam em 2008.")
+    return anos
+
+
+def carregar_config(caminho: str | Path | None = None, ufs: list[str] | str | None = None,
+                    anos: list[int] | str | None = None) -> Config:
+    """Lê o settings.yaml. `ufs` e `anos`, se informados, substituem os do arquivo."""
     caminho = Path(caminho) if caminho else CONFIG_PADRAO
     with open(caminho, encoding="utf-8") as f:
         c = yaml.safe_load(f)
 
     base = caminho.resolve().parent.parent  # pasta do projeto (config/ fica dentro dela)
-    ufs = [u.upper() for u in c["ufs"]]
-    desconhecidas = sorted(set(ufs) - set(UFS_BRASIL))
-    if desconhecidas:
-        raise ValueError(f"UFs desconhecidas em settings.yaml: {desconhecidas}")
-    anos = sorted(int(a) for a in c["periodo"]["anos"])
-    if anos and anos[0] < 2008:
-        raise ValueError("Os arquivos RD no formato atual começam em 2008.")
+    ufs = validar_ufs(ufs if ufs is not None else c["ufs"])
+    anos = validar_anos(anos if anos is not None else c["periodo"]["anos"])
 
     return Config(
         anos=anos,

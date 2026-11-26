@@ -82,3 +82,14 @@ def test_conferir_formato(capsys):
     ruim = bom.assign(DT_INTER="2024-05-01")
     assert not _conferir_formato(ruim)
     assert "[erro] DT_INTER" in capsys.readouterr().out
+
+
+def test_ufs_e_anos_pela_linha_de_comando(cfg, tmp_path):
+    from fluxos_sus.config import UFS_BRASIL
+
+    caminho = tmp_path / "config" / "settings.yaml"
+    todas = carregar_config(caminho, ufs="todas", anos="2010-2012,2024")
+    assert todas.ufs == UFS_BRASIL and todas.anos == [2010, 2011, 2012, 2024]
+    assert carregar_config(caminho, ufs="go, df").ufs == ["DF", "GO"]
+    with pytest.raises(ValueError, match="XX"):
+        carregar_config(caminho, ufs="DF,XX")
