@@ -86,8 +86,14 @@ não são baixados de novo (`--refazer` ignora o cache), e quedas de conexão ga
 tentativas com espera crescente.
 
 O padrão é DF e GO em 2024, o suficiente para o estudo de caso. Para o Brasil inteiro, coloque as
-27 UFs em `ufs`. A preparação lê um arquivo por vez e a matriz é somada UF por UF, então a memória
-de um notebook dá conta.
+27 UFs em `ufs` ou passe na linha de comando, sem mexer no arquivo:
+
+```bash
+python -m fluxos_sus executar -v --ufs todas --anos 2024
+```
+
+A preparação lê um arquivo por vez e a matriz é somada UF por UF, então a memória de um notebook
+dá conta.
 
 ## Saídas
 
@@ -104,6 +110,8 @@ Ficam em `outputs/`, em Parquet (ou CSV comprimido se o pyarrow não estiver ins
 O estudo de caso também sai em `estudo_caso.csv`, com ponto e vírgula e vírgula decimal, para
 abrir direto no Excel.
 
+As tabelas do painel ficam em `outputs/powerbi/` (veja a seção seguinte).
+
 ### Como ler o estudo de caso
 
 - `parcela_no_destino`: dos moradores do município, quantos se internaram em Brasília.
@@ -112,6 +120,27 @@ abrir direto no Excel.
 
 A primeira mostra a dependência do município em relação ao DF; a segunda, a pressão que ele
 coloca sobre a rede do DF.
+
+## Painel no Power BI
+
+O painel fica em `powerbi/painel_fluxos.pbip` (formato PBIP: modelo em TMDL e relatório em PBIR,
+legíveis no Git). Ele lê as tabelas de `outputs/powerbi/`, que o `matriz` e o `executar` geram no
+final; para refazer só essas tabelas, rode `python -m fluxos_sus exportar-powerbi`.
+
+| Página | O que mostra |
+|---|---|
+| Entorno → DF | Onde se internam os moradores de cada município do Entorno: no DF, no próprio município ou em outro; e quanto do que o DF interna vem de cada um |
+| Fluxos | Para um município ou UF de residência, os destinos dos moradores e os maiores fluxos entre municípios |
+| Autossuficiência | Parcela das internações feita no próprio município, por UF e por município |
+| Polos | Municípios que mais internam pacientes de outros municípios |
+| Dados e método | Fontes, regras de contagem, limitações e o que cada regra removeu |
+
+Ao abrir pela primeira vez, ajuste o parâmetro `PastaDados` (Transformar dados → Editar
+parâmetros) para a pasta `outputs\powerbi\` do projeto no seu computador e atualize.
+
+Modelo: `fato_fluxo` (a matriz) ligada a `dim_residencia` e `dim_internacao` (a mesma tabela de
+municípios nos dois papéis) e a `dim_complexidade`. As medidas estão em `powerbi/medidas.dax`.
+As coordenadas dos municípios são o centro do território (malha do IBGE), não a sede.
 
 ## Limitações
 
@@ -132,7 +161,7 @@ coloca sobre a rede do DF.
 - Rede de fluxos: grafo dos municípios, detecção de comunidades e comparação das regiões "de fato"
   com as regiões de saúde oficiais.
 - Distância percorrida até a internação, por complexidade.
-- Painel no Power BI.
+- Mapa de fluxos no painel (as coordenadas já estão em `dim_municipio`).
 
 ## Estrutura do repositório
 
@@ -141,14 +170,16 @@ config/settings.yaml        período, UFs de hospital, regras de contagem, estud
 src/fluxos_sus/
   ingest/
     ftp_sih.py              download dos arquivos RD com cache e novas tentativas
-    dbc.py                  leitura dos .dbc
+    dbc.py                  descompressão e leitura dos .dbc
     municipios.py           nomes e códigos do IBGE
     sintetico.py            arquivos RD sintéticos para o demo e os testes
   regras.py                 regras de contagem
   preparar.py               aplica as regras por UF e ano
   matriz.py                 matriz origem-destino, autossuficiência, atração, regiões
   estudo_caso.py            parcela e peso no destino
+  powerbi.py                tabelas do painel (outputs/powerbi) e coordenadas do IBGE
   pipeline.py               etapas chamadas pela linha de comando
+powerbi/                    painel do Power BI (PBIP), medidas e tema
 tests/                      testes (pytest)
 ```
 
@@ -159,14 +190,16 @@ pytest -q
 ```
 
 Os testes cobrem cada regra de contagem, o download contra um FTP simulado (quedas, arquivo ainda
-não publicado e cache), as contas da matriz e do estudo de caso e o pipeline completo com dados
-sintéticos.
+não publicado e cache), as contas da matriz e do estudo de caso, o pipeline completo com dados
+sintéticos e o painel: cada coluna e medida usada nas páginas existe no modelo e nas tabelas
+exportadas, com o tipo certo.
 
 ## Dados e créditos
 
 - Internações: Sistema de Informações Hospitalares do SUS (SIH/SUS), Ministério da Saúde,
   disponibilizado pelo [DATASUS](https://datasus.saude.gov.br).
 - Códigos e nomes de municípios: [API de localidades do IBGE](https://servicodados.ibge.gov.br/api/docs/localidades).
+- Coordenadas: centro da malha municipal da [API de malhas do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3).
 
 Os dados são públicos e anonimizados, e continuam sujeitos aos termos das fontes originais.
 

@@ -34,7 +34,7 @@ CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = FALSE (
 
 // 2 Residência: Parcela das internações dos moradores feita no próprio município
 [Autossuficiência] =
-DIVIDE ( [No próprio município], [Internações] )
+DIVIDE ( COALESCE ( [No próprio município], 0 ), [Internações] )
 
 // 2 Residência
 [Em outra UF] =
@@ -42,7 +42,7 @@ CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )
 
 // 2 Residência
 [Parcela em outra UF] =
-DIVIDE ( [Em outra UF], [Internações] )
+DIVIDE ( COALESCE ( [Em outra UF], 0 ), [Internações] )
 
 // 2 Residência: Parcela das internações dos moradores selecionados feita em cada destino
 [Parcela dos moradores] =
@@ -54,7 +54,7 @@ DIVIDE ( [Internações], CALCULATE ( [Internações], REMOVEFILTERS ( dim_inter
 
 // 3 Polos
 [Parcela de não residentes] =
-DIVIDE ( [Internações de não residentes], [Internações] )
+DIVIDE ( COALESCE ( [Internações de não residentes], 0 ), [Internações] )
 
 // 4 Estudo de caso: Internações de moradores dos municípios de origem do estudo de caso
 [Caso: internações de moradores] =
@@ -75,11 +75,11 @@ RETURN IF ( NOT ISBLANK ( total ), total - [Caso: no destino] - [Caso: no própr
 
 // 4 Estudo de caso: Dos moradores, quantos se internaram no destino
 [Caso: parcela no destino] =
-DIVIDE ( [Caso: no destino], [Caso: internações de moradores] )
+DIVIDE ( COALESCE ( [Caso: no destino], 0 ), [Caso: internações de moradores] )
 
 // 4 Estudo de caso
 [Caso: parcela no próprio município] =
-DIVIDE ( [Caso: no próprio município], [Caso: internações de moradores] )
+DIVIDE ( COALESCE ( [Caso: no próprio município], 0 ), [Caso: internações de moradores] )
 
 // 4 Estudo de caso
 [Caso: parcela em outros municípios] =
@@ -91,7 +91,10 @@ CALCULATE ( [Internações], REMOVEFILTERS ( dim_residencia ), KEEPFILTERS ( dim
 
 // 4 Estudo de caso: Das internações feitas no destino, quantas foram de moradores das origens
 [Caso: peso no destino] =
-DIVIDE ( [Caso: no destino], [Caso: internações feitas no destino] )
+IF (
+    NOT ISBLANK ( [Caso: internações de moradores] ),
+    DIVIDE ( COALESCE ( [Caso: no destino], 0 ), [Caso: internações feitas no destino] )
+)
 
 // 4 Estudo de caso
 [Caso: alta complexidade no destino] =
