@@ -1,0 +1,86 @@
+/// Matriz origem-destino: internações por ano, município de residência, município de internação e complexidade
+table fato_fluxo
+	lineageTag: 28f28235-dfb6-5df7-b357-04b2f521c4c7
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 355e108f-8cae-59d1-aad3-f3562efa7862
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mun_res
+		dataType: string
+		isHidden
+		lineageTag: 26bda3cc-178a-5726-8674-11ab8211dfde
+		summarizeBy: none
+		sourceColumn: mun_res
+
+	column mun_int
+		dataType: string
+		isHidden
+		lineageTag: 2205e59d-4094-576b-9862-b279987c56aa
+		summarizeBy: none
+		sourceColumn: mun_int
+
+	column complexidade
+		dataType: string
+		isHidden
+		lineageTag: 48ade907-8247-55f6-a8f7-726426cc2f35
+		summarizeBy: none
+		sourceColumn: complexidade
+
+	column internacoes
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 047ed337-4eba-50f7-9324-c636f757b013
+		summarizeBy: sum
+		sourceColumn: internacoes
+
+	column obitos
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 3d223752-fd6c-5137-82b6-fda03ee095dd
+		summarizeBy: sum
+		sourceColumn: obitos
+
+	column valor_total
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: fd542740-469c-5b13-a90d-3f817e693499
+		summarizeBy: sum
+		sourceColumn: valor_total
+
+	column dias_permanencia
+		dataType: double
+		isHidden
+		formatString: #,0
+		lineageTag: 22540c8f-1814-5350-9adf-7412d03636d3
+		summarizeBy: sum
+		sourceColumn: dias_permanencia
+
+	column mesmo_municipio
+		dataType: boolean
+		isHidden
+		lineageTag: 66f66c9c-6781-5f53-a5b0-1c1538c2e3d9
+		summarizeBy: none
+		sourceColumn: mesmo_municipio
+
+	column mesma_uf
+		dataType: boolean
+		isHidden
+		lineageTag: a77b76e4-3801-52bc-9057-f21967c97d9d
+		summarizeBy: none
+		sourceColumn: mesma_uf
+
+	partition fato_fluxo = m
+		mode: import
+		source =
+				let
+				    Fonte = LerTabela("fato_fluxo")
+				in
+				    Fonte
+

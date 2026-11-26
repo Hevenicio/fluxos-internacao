@@ -1,0 +1,12 @@
+/// Pasta com as tabelas geradas pelo pipeline (outputs\powerbi\ do projeto, terminar com \)
+expression PastaDados = "C:\fluxos-internacao\outputs\powerbi\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d3cba905-c19c-52ec-a6b2-bb4d6138885f
+
+	annotation PBI_ResultType = Text
+
+/// Lê uma tabela Parquet da pasta PastaDados
+expression LerTabela =
+		(nome as text) as table =>
+		    Parquet.Document(File.Contents(PastaDados & nome & ".parquet"))
+	lineageTag: 76de72f4-5aa0-51c5-9c3d-fe5662f4b13e
+

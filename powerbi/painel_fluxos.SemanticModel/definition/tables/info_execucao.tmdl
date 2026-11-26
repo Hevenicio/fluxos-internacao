@@ -1,0 +1,66 @@
+/// Fonte, data e cobertura da rodada que gerou as tabelas
+table info_execucao
+	lineageTag: a36e18a3-9d1a-50c4-8f6c-090dee4238e8
+
+	column fonte
+		dataType: string
+		lineageTag: efbe5dae-fe1d-5e58-9135-44f99e935baa
+		summarizeBy: none
+		sourceColumn: fonte
+
+	column gerado_em
+		dataType: string
+		lineageTag: 80e23559-4ba3-560c-95b4-6db3ff28e081
+		summarizeBy: none
+		sourceColumn: gerado_em
+
+	column ufs_hospital
+		dataType: string
+		lineageTag: 125ac048-becb-537f-8d1a-27f36a899ed9
+		summarizeBy: none
+		sourceColumn: ufs_hospital
+
+	column n_ufs_hospital
+		dataType: int64
+		lineageTag: 846faa7c-dc07-5d5f-83b1-0752ed82b608
+		summarizeBy: none
+		sourceColumn: n_ufs_hospital
+
+	column anos
+		dataType: string
+		lineageTag: a46900bc-f9f7-5bc1-80ce-1395649c6773
+		summarizeBy: none
+		sourceColumn: anos
+
+	column parcial
+		dataType: boolean
+		lineageTag: 21e87eb7-79c3-5937-aec3-89334044efb6
+		summarizeBy: none
+		sourceColumn: parcial
+
+	column aviso_cobertura
+		dataType: string
+		lineageTag: 138a1204-3030-5767-a60c-511736c030b4
+		summarizeBy: none
+		sourceColumn: aviso_cobertura
+
+	column anos_preliminares
+		dataType: string
+		lineageTag: 7f94526a-a07e-53cc-9f3a-2e219c0b2735
+		summarizeBy: none
+		sourceColumn: anos_preliminares
+
+	column estudo_caso
+		dataType: string
+		lineageTag: 4d17c698-452a-5fb3-8285-109b14576622
+		summarizeBy: none
+		sourceColumn: estudo_caso
+
+	partition info_execucao = m
+		mode: import
+		source =
+				let
+				    Fonte = LerTabela("info_execucao")
+				in
+				    Fonte
+

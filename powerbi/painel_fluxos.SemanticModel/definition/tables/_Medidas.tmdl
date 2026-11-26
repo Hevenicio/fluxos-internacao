@@ -1,0 +1,171 @@
+/// Medidas do painel (ver powerbi/medidas.dax)
+table _Medidas
+	lineageTag: c7e7515d-61e9-58b5-b827-8e5e6256bbdd
+
+	/// AIHs principais, contadas uma vez, pelo ano da data de internação
+	measure 'Internações' = SUM ( fato_fluxo[internacoes] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: a5eab0a9-99c4-5980-bcf6-94b0aeda32eb
+
+	measure 'Óbitos' = SUM ( fato_fluxo[obitos] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 7ef5f579-e3a8-5fd3-ad37-ff179aa3c424
+
+	/// Óbitos ÷ internações
+	measure 'Mortalidade hospitalar' = DIVIDE ( [Óbitos], [Internações] )
+		formatString: 0.0%
+		displayFolder: 1 Volume
+		lineageTag: f594d799-a5db-5170-8a73-eaf11cfbfb91
+
+	/// Valor pago pelas AIHs
+	measure 'Valor total (R$)' = SUM ( fato_fluxo[valor_total] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: b16518f5-36d4-5867-afda-b3342108a3f2
+
+	measure 'Valor médio por internação (R$)' = DIVIDE ( [Valor total (R$)], [Internações] )
+		formatString: #,0
+		displayFolder: 1 Volume
+		lineageTag: 607b0c86-70cb-50e6-97ca-faee0b7ac519
+
+	measure 'Permanência média (dias)' = DIVIDE ( SUM ( fato_fluxo[dias_permanencia] ), [Internações] )
+		formatString: #,0.0
+		displayFolder: 1 Volume
+		lineageTag: 3c6253e4-74aa-5744-8f67-6f667dc1f60b
+
+	/// Internações feitas no município onde o paciente mora
+	measure 'No próprio município' = CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 2 Residência
+		lineageTag: 1d0d8a32-e1e6-5cc8-a180-ef28e82ce03b
+
+	measure 'Fora do município' = CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = FALSE () ) )
+		formatString: #,0
+		displayFolder: 2 Residência
+		lineageTag: e4e097d6-9007-5c98-93c2-e9fae102256b
+
+	/// Parcela das internações dos moradores feita no próprio município
+	measure 'Autossuficiência' = DIVIDE ( [No próprio município], [Internações] )
+		formatString: 0.0%
+		displayFolder: 2 Residência
+		lineageTag: 438d380e-dcf9-598d-9201-60bc9c0e6453
+
+	measure 'Em outra UF' = CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )
+		formatString: #,0
+		displayFolder: 2 Residência
+		lineageTag: 53d89dc4-3171-5de4-98b0-ba5ab05886fa
+
+	measure 'Parcela em outra UF' = DIVIDE ( [Em outra UF], [Internações] )
+		formatString: 0.0%
+		displayFolder: 2 Residência
+		lineageTag: 5d2d5a85-506c-5755-922d-b80221ab6e04
+
+	/// Parcela das internações dos moradores selecionados feita em cada destino
+	measure 'Parcela dos moradores' = DIVIDE ( [Internações], CALCULATE ( [Internações], REMOVEFILTERS ( dim_internacao ) ) )
+		formatString: 0.0%
+		displayFolder: 2 Residência
+		lineageTag: d478c1a5-27cd-5cab-a69c-587804e30ce8
+
+	/// Internações feitas no município de pacientes que moram em outro
+	measure 'Internações de não residentes' = [Fora do município]
+		formatString: #,0
+		displayFolder: 3 Polos
+		lineageTag: ee89d1c8-053c-5378-96ab-e5adb49db6a1
+
+	measure 'Parcela de não residentes' = DIVIDE ( [Internações de não residentes], [Internações] )
+		formatString: 0.0%
+		displayFolder: 3 Polos
+		lineageTag: 50fe456a-f026-5387-9a47-12fab1996e77
+
+	/// Internações de moradores dos municípios de origem do estudo de caso
+	measure 'Caso: internações de moradores' = CALCULATE ( [Internações], KEEPFILTERS ( dim_residencia[papel_caso] = "Origem" ) )
+		formatString: #,0
+		displayFolder: 4 Estudo de caso
+		lineageTag: 91b29f84-19e1-5ec6-bc26-5b3cd9321c9b
+
+	measure 'Caso: no destino' = CALCULATE ( [Caso: internações de moradores], KEEPFILTERS ( dim_internacao[papel_caso] = "Destino" ) )
+		formatString: #,0
+		displayFolder: 4 Estudo de caso
+		lineageTag: 6c99784b-3a5a-51be-a45f-d289304cefc8
+
+	measure 'Caso: no próprio município' = CALCULATE ( [Caso: internações de moradores], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 4 Estudo de caso
+		lineageTag: 2afcb55f-aaad-5427-94f3-73ee9da32fd6
+
+	measure 'Caso: em outros municípios' =
+			VAR total = [Caso: internações de moradores]
+			RETURN IF ( NOT ISBLANK ( total ), total - [Caso: no destino] - [Caso: no próprio município] )
+		formatString: #,0
+		displayFolder: 4 Estudo de caso
+		lineageTag: bbee2adc-1fd4-55bb-bdf8-58194b33d454
+
+	/// Dos moradores, quantos se internaram no destino
+	measure 'Caso: parcela no destino' = DIVIDE ( [Caso: no destino], [Caso: internações de moradores] )
+		formatString: 0.0%
+		displayFolder: 4 Estudo de caso
+		lineageTag: c6c02f48-c1d5-585e-8d6c-60751c7abfda
+
+	measure 'Caso: parcela no próprio município' = DIVIDE ( [Caso: no próprio município], [Caso: internações de moradores] )
+		formatString: 0.0%
+		displayFolder: 4 Estudo de caso
+		lineageTag: 31009a00-686e-5fdd-a810-3f94f039ea56
+
+	measure 'Caso: parcela em outros municípios' = DIVIDE ( [Caso: em outros municípios], [Caso: internações de moradores] )
+		formatString: 0.0%
+		displayFolder: 4 Estudo de caso
+		lineageTag: 2d5f07e3-e282-55d6-867c-24a60e072112
+
+	/// Todas as internações feitas no destino, de qualquer morador
+	measure 'Caso: internações feitas no destino' = CALCULATE ( [Internações], REMOVEFILTERS ( dim_residencia ), KEEPFILTERS ( dim_internacao[papel_caso] = "Destino" ) )
+		formatString: #,0
+		displayFolder: 4 Estudo de caso
+		lineageTag: 340a0cac-548e-5685-a93a-d983a9304525
+
+	/// Das internações feitas no destino, quantas foram de moradores das origens
+	measure 'Caso: peso no destino' = DIVIDE ( [Caso: no destino], [Caso: internações feitas no destino] )
+		formatString: 0.0%
+		displayFolder: 4 Estudo de caso
+		lineageTag: 29aacbd3-4468-5b2f-b7ae-738fe98fd109
+
+	measure 'Caso: alta complexidade no destino' = CALCULATE ( [Caso: parcela no destino], KEEPFILTERS ( dim_complexidade[complexidade] = "alta" ) )
+		formatString: 0.0%
+		displayFolder: 4 Estudo de caso
+		lineageTag: b9fb50bb-39b6-538e-b47c-2b326d120c6a
+
+	measure 'Texto cobertura' = SELECTEDVALUE ( info_execucao[aviso_cobertura] )
+		displayFolder: 5 Textos
+		lineageTag: 197b0368-3d08-5be0-9fb0-9ef81bbcdc05
+
+	measure 'Texto cabeçalho' =
+			VAR g = SELECTEDVALUE ( info_execucao[gerado_em] )
+			VAR anos = SELECTEDVALUE ( info_execucao[anos] )
+			VAR fonte = IF ( SELECTEDVALUE ( info_execucao[fonte] ) = "sintetico", "dados sintéticos", "SIH/SUS" )
+			RETURN "Internações de " & anos & " · " & fonte & " · atualizado em " & MID ( g, 9, 2 ) & "/" & MID ( g, 6, 2 ) & "/" & LEFT ( g, 4 )
+		displayFolder: 5 Textos
+		lineageTag: d24dfb2b-41f9-5cf1-9bae-54c5c7da3aca
+
+	measure 'Texto UFs incluídas' =
+			VAR n = SELECTEDVALUE ( info_execucao[n_ufs_hospital] )
+			RETURN IF ( n = 27, "27 UFs", n & " de 27 UFs (" & SELECTEDVALUE ( info_execucao[ufs_hospital] ) & ")" )
+		displayFolder: 5 Textos
+		lineageTag: 6a07493b-25dc-5f11-b18f-c73c6421a603
+
+	measure 'Texto anos preliminares' =
+			VAR p = SELECTEDVALUE ( info_execucao[anos_preliminares] )
+			RETURN IF ( p = "", "Nenhum", p )
+		displayFolder: 5 Textos
+		lineageTag: 5ae73165-e0c4-5bb7-ae22-21333b7ce8fc
+
+	column x
+		isHidden
+		lineageTag: 81a24f99-95ce-5562-a6d0-466d35b142cb
+		isNameInferred
+		sourceColumn: [x]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW("x", 0)
+

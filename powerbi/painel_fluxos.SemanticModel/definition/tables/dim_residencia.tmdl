@@ -1,0 +1,74 @@
+/// Município onde o paciente mora
+table dim_residencia
+	lineageTag: 0269f742-afd6-56d7-bc6d-b836d818ef30
+
+	column cod6
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: eea339f8-e215-5bdd-aa88-a1ee16df9bf1
+		summarizeBy: none
+		sourceColumn: cod6
+
+	column geocode
+		dataType: int64
+		isHidden
+		lineageTag: c02fa209-781a-5ff0-82a9-586ab494c84a
+		summarizeBy: none
+		sourceColumn: geocode
+
+	column nome
+		dataType: string
+		lineageTag: 2bdc4bdb-0e76-5452-a34c-eb8fa3818f5f
+		summarizeBy: none
+		sourceColumn: nome
+
+	column municipio
+		dataType: string
+		lineageTag: aa94a8c8-2707-5ed2-bbf0-9c7815aa7d7b
+		summarizeBy: none
+		sourceColumn: municipio
+
+	column uf
+		dataType: string
+		lineageTag: 29eb2ae3-6638-5a43-820f-73af05113e33
+		summarizeBy: none
+		sourceColumn: uf
+
+	column regiao
+		dataType: string
+		lineageTag: 2a4db6a3-c378-5c96-86a4-f1b2b809f270
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column lat
+		dataType: double
+		isHidden
+		dataCategory: Latitude
+		lineageTag: 6f443f22-49ca-528d-8b2d-5c673f9bd847
+		summarizeBy: none
+		sourceColumn: lat
+
+	column lon
+		dataType: double
+		isHidden
+		dataCategory: Longitude
+		lineageTag: 719c4a53-601b-55fb-baee-9897938528da
+		summarizeBy: none
+		sourceColumn: lon
+
+	column papel_caso
+		dataType: string
+		isHidden
+		lineageTag: 79b83fe8-bd68-5d3c-84f7-e5b21d951480
+		summarizeBy: none
+		sourceColumn: papel_caso
+
+	partition dim_residencia = m
+		mode: import
+		source =
+				let
+				    Fonte = LerTabela("dim_municipio")
+				in
+				    Fonte
+

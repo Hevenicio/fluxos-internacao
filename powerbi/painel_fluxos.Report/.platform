@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "painel_fluxos"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a2170268-9a57-57b0-a987-276b0cca226b"
+  }
+}

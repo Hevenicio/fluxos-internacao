@@ -1,0 +1,12 @@
+relationship fluxo_residencia
+	fromColumn: fato_fluxo.mun_res
+	toColumn: dim_residencia.cod6
+
+relationship fluxo_internacao
+	fromColumn: fato_fluxo.mun_int
+	toColumn: dim_internacao.cod6
+
+relationship fluxo_complexidade
+	fromColumn: fato_fluxo.complexidade
+	toColumn: dim_complexidade.complexidade
+

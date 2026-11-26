@@ -1,0 +1,74 @@
+/// Município onde o paciente foi internado
+table dim_internacao
+	lineageTag: ca15f43c-6f88-5002-82b1-2bf070231314
+
+	column cod6
+		dataType: string
+		isKey
+		isHidden
+		lineageTag: adbfd42e-a9de-5104-a9d3-6fb8ee2943ba
+		summarizeBy: none
+		sourceColumn: cod6
+
+	column geocode
+		dataType: int64
+		isHidden
+		lineageTag: 37c38520-5564-5172-9b56-5ed28819acaf
+		summarizeBy: none
+		sourceColumn: geocode
+
+	column nome
+		dataType: string
+		lineageTag: 980361bf-f6db-5cb5-ab3c-9400dcaf0418
+		summarizeBy: none
+		sourceColumn: nome
+
+	column municipio
+		dataType: string
+		lineageTag: 145aecb4-07b3-5ade-b3ed-e9e7b476566e
+		summarizeBy: none
+		sourceColumn: municipio
+
+	column uf
+		dataType: string
+		lineageTag: f2c4b339-9bb2-5608-bd3f-b72e42b4b012
+		summarizeBy: none
+		sourceColumn: uf
+
+	column regiao
+		dataType: string
+		lineageTag: 893ff71a-1b2a-5418-8bd7-8bbf7cac7670
+		summarizeBy: none
+		sourceColumn: regiao
+
+	column lat
+		dataType: double
+		isHidden
+		dataCategory: Latitude
+		lineageTag: 9c5c47a3-c7e8-568c-8943-18173ee6eef3
+		summarizeBy: none
+		sourceColumn: lat
+
+	column lon
+		dataType: double
+		isHidden
+		dataCategory: Longitude
+		lineageTag: 47a03184-aa5a-5852-b2b1-23d5c72600e5
+		summarizeBy: none
+		sourceColumn: lon
+
+	column papel_caso
+		dataType: string
+		isHidden
+		lineageTag: d0f02c00-8feb-5610-bcf1-c5cd1e901aba
+		summarizeBy: none
+		sourceColumn: papel_caso
+
+	partition dim_internacao = m
+		mode: import
+		source =
+				let
+				    Fonte = LerTabela("dim_municipio")
+				in
+				    Fonte
+

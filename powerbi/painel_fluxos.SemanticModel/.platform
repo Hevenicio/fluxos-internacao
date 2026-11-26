@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "painel_fluxos"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "18cb205b-2cdc-51c7-bbba-675a0e867274"
+  }
+}

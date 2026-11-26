@@ -27,3 +27,7 @@ outputs/*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Power BI Desktop: cache e configurações locais do PBIP
+powerbi/**/.pbi/
+*.pbix.bak

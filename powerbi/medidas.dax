@@ -1,0 +1,119 @@
+// Medidas do painel de fluxos de internação (tabela _Medidas)
+
+// 1 Volume: AIHs principais, contadas uma vez, pelo ano da data de internação
+[Internações] =
+SUM ( fato_fluxo[internacoes] )
+
+// 1 Volume
+[Óbitos] =
+SUM ( fato_fluxo[obitos] )
+
+// 1 Volume: Óbitos ÷ internações
+[Mortalidade hospitalar] =
+DIVIDE ( [Óbitos], [Internações] )
+
+// 1 Volume: Valor pago pelas AIHs
+[Valor total (R$)] =
+SUM ( fato_fluxo[valor_total] )
+
+// 1 Volume
+[Valor médio por internação (R$)] =
+DIVIDE ( [Valor total (R$)], [Internações] )
+
+// 1 Volume
+[Permanência média (dias)] =
+DIVIDE ( SUM ( fato_fluxo[dias_permanencia] ), [Internações] )
+
+// 2 Residência: Internações feitas no município onde o paciente mora
+[No próprio município] =
+CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = TRUE () ) )
+
+// 2 Residência
+[Fora do município] =
+CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = FALSE () ) )
+
+// 2 Residência: Parcela das internações dos moradores feita no próprio município
+[Autossuficiência] =
+DIVIDE ( [No próprio município], [Internações] )
+
+// 2 Residência
+[Em outra UF] =
+CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )
+
+// 2 Residência
+[Parcela em outra UF] =
+DIVIDE ( [Em outra UF], [Internações] )
+
+// 2 Residência: Parcela das internações dos moradores selecionados feita em cada destino
+[Parcela dos moradores] =
+DIVIDE ( [Internações], CALCULATE ( [Internações], REMOVEFILTERS ( dim_internacao ) ) )
+
+// 3 Polos: Internações feitas no município de pacientes que moram em outro
+[Internações de não residentes] =
+[Fora do município]
+
+// 3 Polos
+[Parcela de não residentes] =
+DIVIDE ( [Internações de não residentes], [Internações] )
+
+// 4 Estudo de caso: Internações de moradores dos municípios de origem do estudo de caso
+[Caso: internações de moradores] =
+CALCULATE ( [Internações], KEEPFILTERS ( dim_residencia[papel_caso] = "Origem" ) )
+
+// 4 Estudo de caso
+[Caso: no destino] =
+CALCULATE ( [Caso: internações de moradores], KEEPFILTERS ( dim_internacao[papel_caso] = "Destino" ) )
+
+// 4 Estudo de caso
+[Caso: no próprio município] =
+CALCULATE ( [Caso: internações de moradores], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = TRUE () ) )
+
+// 4 Estudo de caso
+[Caso: em outros municípios] =
+VAR total = [Caso: internações de moradores]
+RETURN IF ( NOT ISBLANK ( total ), total - [Caso: no destino] - [Caso: no próprio município] )
+
+// 4 Estudo de caso: Dos moradores, quantos se internaram no destino
+[Caso: parcela no destino] =
+DIVIDE ( [Caso: no destino], [Caso: internações de moradores] )
+
+// 4 Estudo de caso
+[Caso: parcela no próprio município] =
+DIVIDE ( [Caso: no próprio município], [Caso: internações de moradores] )
+
+// 4 Estudo de caso
+[Caso: parcela em outros municípios] =
+DIVIDE ( [Caso: em outros municípios], [Caso: internações de moradores] )
+
+// 4 Estudo de caso: Todas as internações feitas no destino, de qualquer morador
+[Caso: internações feitas no destino] =
+CALCULATE ( [Internações], REMOVEFILTERS ( dim_residencia ), KEEPFILTERS ( dim_internacao[papel_caso] = "Destino" ) )
+
+// 4 Estudo de caso: Das internações feitas no destino, quantas foram de moradores das origens
+[Caso: peso no destino] =
+DIVIDE ( [Caso: no destino], [Caso: internações feitas no destino] )
+
+// 4 Estudo de caso
+[Caso: alta complexidade no destino] =
+CALCULATE ( [Caso: parcela no destino], KEEPFILTERS ( dim_complexidade[complexidade] = "alta" ) )
+
+// 5 Textos
+[Texto cobertura] =
+SELECTEDVALUE ( info_execucao[aviso_cobertura] )
+
+// 5 Textos
+[Texto cabeçalho] =
+VAR g = SELECTEDVALUE ( info_execucao[gerado_em] )
+VAR anos = SELECTEDVALUE ( info_execucao[anos] )
+VAR fonte = IF ( SELECTEDVALUE ( info_execucao[fonte] ) = "sintetico", "dados sintéticos", "SIH/SUS" )
+RETURN "Internações de " & anos & " · " & fonte & " · atualizado em " & MID ( g, 9, 2 ) & "/" & MID ( g, 6, 2 ) & "/" & LEFT ( g, 4 )
+
+// 5 Textos
+[Texto UFs incluídas] =
+VAR n = SELECTEDVALUE ( info_execucao[n_ufs_hospital] )
+RETURN IF ( n = 27, "27 UFs", n & " de 27 UFs (" & SELECTEDVALUE ( info_execucao[ufs_hospital] ) & ")" )
+
+// 5 Textos
+[Texto anos preliminares] =
+VAR p = SELECTEDVALUE ( info_execucao[anos_preliminares] )
+RETURN IF ( p = "", "Nenhum", p )
