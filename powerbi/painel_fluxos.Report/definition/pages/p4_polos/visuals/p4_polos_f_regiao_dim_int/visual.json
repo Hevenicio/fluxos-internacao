@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p4_polos_f_regiao_dim_int",
   "position": {
-    "x": 331,
+    "x": 376,
     "y": 84,
     "z": 10000,
     "height": 80,
-    "width": 198,
+    "width": 168,
     "tabOrder": 10000
   },
   "visual": {
@@ -220,14 +220,14 @@
             "top": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "13D"
                 }
               }
             },
             "bottom": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "3D"
                 }
               }
             },
