@@ -28,7 +28,6 @@
               },
               "queryRef": "dim_residencia.municipio",
               "nativeQueryRef": "municipio",
-              "active": true,
               "displayName": "Município"
             },
             {

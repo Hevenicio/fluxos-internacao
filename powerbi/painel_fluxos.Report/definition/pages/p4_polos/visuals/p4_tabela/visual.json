@@ -28,7 +28,6 @@
               },
               "queryRef": "dim_internacao.municipio",
               "nativeQueryRef": "municipio",
-              "active": true,
               "displayName": "Município do hospital"
             },
             {

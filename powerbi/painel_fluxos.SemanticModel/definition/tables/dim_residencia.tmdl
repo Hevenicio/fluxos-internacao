@@ -64,6 +64,13 @@ table dim_residencia
 		summarizeBy: none
 		sourceColumn: papel_caso
 
+	column uf_coberta
+		dataType: boolean
+		isHidden
+		lineageTag: bd9efcb2-bbfe-59ab-8edf-e5dc8a609bc4
+		summarizeBy: none
+		sourceColumn: uf_coberta
+
 	partition dim_residencia = m
 		mode: import
 		source =

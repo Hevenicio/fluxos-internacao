@@ -42,8 +42,10 @@ def test_coordenadas_com_cache_e_falha(tmp_path):
 def test_dim_municipio():
     ref = pd.DataFrame({"geocode": [5212501, 5300108], "cod6": ["521250", "530010"],
                         "nome": ["Luziânia", "Brasília"], "uf": ["GO", "DF"]})
-    d = dim_municipio(["530010", "521250", "317040"], ref, None, origens=["521250"], destinos=["530010"])
+    d = dim_municipio(["530010", "521250", "317040"], ref, None, origens=["521250"], destinos=["530010"],
+                      ufs_cobertas=["DF", "GO"])
     d = d.set_index("cod6")
+    assert d["uf_coberta"].tolist() == [False, True, True]
     assert d.loc["521250", "municipio"] == "Luziânia (GO)" and d.loc["521250", "papel_caso"] == "Origem"
     assert d.loc["530010", "papel_caso"] == "Destino" and d.loc["530010", "regiao"] == "Centro-Oeste"
     assert d.loc["317040", "nome"] == "Código 317040" and d.loc["317040", "uf"] == "MG"

@@ -28,7 +28,6 @@
               },
               "queryRef": "fato_qualidade.uf",
               "nativeQueryRef": "uf",
-              "active": true,
               "displayName": "UF"
             },
             {
@@ -44,7 +43,6 @@
               },
               "queryRef": "fato_qualidade.ano",
               "nativeQueryRef": "ano",
-              "active": true,
               "displayName": "Ano"
             },
             {
@@ -60,7 +58,6 @@
               },
               "queryRef": "fato_qualidade.lidas",
               "nativeQueryRef": "lidas",
-              "active": true,
               "displayName": "Linhas lidas"
             },
             {
@@ -76,7 +73,6 @@
               },
               "queryRef": "fato_qualidade.tipo_aih_removidas",
               "nativeQueryRef": "tipo_aih_removidas",
-              "active": true,
               "displayName": "AIH não principal"
             },
             {
@@ -92,7 +88,6 @@
               },
               "queryRef": "fato_qualidade.duplicadas_removidas",
               "nativeQueryRef": "duplicadas_removidas",
-              "active": true,
               "displayName": "Repetidas"
             },
             {
@@ -108,7 +103,6 @@
               },
               "queryRef": "fato_qualidade.fora_do_ano",
               "nativeQueryRef": "fora_do_ano",
-              "active": true,
               "displayName": "De outro ano"
             },
             {
@@ -124,7 +118,6 @@
               },
               "queryRef": "fato_qualidade.sem_municipio",
               "nativeQueryRef": "sem_municipio",
-              "active": true,
               "displayName": "Sem município"
             },
             {
@@ -140,7 +133,6 @@
               },
               "queryRef": "fato_qualidade.finais",
               "nativeQueryRef": "finais",
-              "active": true,
               "displayName": "Internações"
             },
             {
@@ -156,7 +148,6 @@
               },
               "queryRef": "fato_qualidade.preliminar",
               "nativeQueryRef": "preliminar",
-              "active": true,
               "displayName": "Preliminar"
             }
           ]

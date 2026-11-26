@@ -58,7 +58,7 @@ table fato_qualidade
 		sourceColumn: finais
 
 	column preliminar
-		dataType: boolean
+		dataType: string
 		lineageTag: f4d80d42-540a-55ef-80e4-d02e540eb4b4
 		summarizeBy: none
 		sourceColumn: preliminar

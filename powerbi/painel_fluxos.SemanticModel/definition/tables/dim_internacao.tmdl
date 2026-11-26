@@ -64,6 +64,13 @@ table dim_internacao
 		summarizeBy: none
 		sourceColumn: papel_caso
 
+	column uf_coberta
+		dataType: boolean
+		isHidden
+		lineageTag: d7d6f17a-7e57-5f00-8438-3151034e795f
+		summarizeBy: none
+		sourceColumn: uf_coberta
+
 	partition dim_internacao = m
 		mode: import
 		source =

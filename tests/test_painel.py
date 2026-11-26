@@ -156,3 +156,11 @@ def test_parametro_da_pasta_e_tema():
     modelo = (MODELO / "model.tmdl").read_text(encoding="utf-8")
     for t in _tmdl_tabelas():
         assert f"ref table {t}" in modelo
+
+
+def test_tabelas_sem_nivel_de_drill():
+    """Em tabela, "active" marca nível de drill e o Power BI mostra só aquela coluna."""
+    for arq, v in _visuais():
+        if v["visual"]["visualType"] == "tableEx":
+            for p in v["visual"]["query"]["queryState"]["Values"]["projections"]:
+                assert "active" not in p, arq.parent.name

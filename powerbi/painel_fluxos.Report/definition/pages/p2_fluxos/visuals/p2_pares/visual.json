@@ -28,7 +28,6 @@
               },
               "queryRef": "dim_residencia.municipio",
               "nativeQueryRef": "municipio",
-              "active": true,
               "displayName": "Mora em"
             },
             {
@@ -44,7 +43,6 @@
               },
               "queryRef": "dim_internacao.municipio",
               "nativeQueryRef": "municipio",
-              "active": true,
               "displayName": "Internado em"
             },
             {

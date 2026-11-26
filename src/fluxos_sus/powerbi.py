@@ -116,8 +116,13 @@ def coordenadas(
 # --- Tabelas ---------------------------------------------------------------------------------------
 
 def dim_municipio(codigos: Iterable[str], municipios: pd.DataFrame | None, coords: pd.DataFrame | None,
-                  origens: Iterable[str] = (), destinos: Iterable[str] = ()) -> pd.DataFrame:
-    """Uma linha por município que aparece nos fluxos (como residência ou internação)."""
+                  origens: Iterable[str] = (), destinos: Iterable[str] = (),
+                  ufs_cobertas: Iterable[str] = UFS_BRASIL) -> pd.DataFrame:
+    """Uma linha por município que aparece nos fluxos (como residência ou internação).
+
+    `uf_coberta` marca os municípios das UFs cujos hospitais entraram na rodada: só para os
+    moradores deles a autossuficiência tem denominador completo.
+    """
     d = pd.DataFrame({"cod6": sorted({str(c) for c in codigos})}).astype({"cod6": "string"})
     if municipios is not None and not municipios.empty:
         ref = municipios.assign(cod6=municipios["cod6"].astype("string"))[["cod6", "geocode", "nome"]]
@@ -137,7 +142,8 @@ def dim_municipio(codigos: Iterable[str], municipios: pd.DataFrame | None, coord
     origens, destinos = {str(c) for c in origens}, {str(c) for c in destinos}
     d["papel_caso"] = np.where(d["cod6"].isin(destinos), "Destino",
                                np.where(d["cod6"].isin(origens), "Origem", "Outros"))
-    return d[["cod6", "geocode", "nome", "municipio", "uf", "regiao", "lat", "lon", "papel_caso"]]
+    d["uf_coberta"] = d["uf"].isin({u.upper() for u in ufs_cobertas})
+    return d[["cod6", "geocode", "nome", "municipio", "uf", "regiao", "lat", "lon", "papel_caso", "uf_coberta"]]
 
 
 def fato_fluxo(matriz: pd.DataFrame) -> pd.DataFrame:
@@ -168,7 +174,7 @@ def fato_qualidade(preparo: list[dict]) -> pd.DataFrame:
         return pd.DataFrame(columns=[*colunas, "arquivos_ausentes"])
     q = pd.DataFrame(preparo)
     q["arquivos_ausentes"] = q.get("ausentes", pd.Series([[]] * len(q))).map(lambda a: ", ".join(a) if a else "")
-    q["preliminar"] = q["preliminar"].astype(bool)
+    q["preliminar"] = np.where(q["preliminar"].astype(bool), "Sim", "Não")
     return q[[*colunas, "arquivos_ausentes"]]
 
 
@@ -209,12 +215,13 @@ def exportar(cfg: Config, municipios: pd.DataFrame | None = None, origens: pd.Da
     ufs = sorted({UF_POR_CODIGO[c[:2]] for c in codigos if c[:2] in UF_POR_CODIGO})
     coords = (coordenadas(ufs, cfg.dir_ref / "coordenadas.csv", buscar_coordenadas)
               if buscar_coordenadas is not None else None)
+    meta = storage.ler_json(cfg.dir_saidas / "metadata.json") if (cfg.dir_saidas / "metadata.json").exists() else {}
     dim = dim_municipio(
         codigos, municipios, coords,
         origens=[] if origens is None else origens["cod6"].astype(str),
         destinos=[] if destinos is None else destinos["cod6"].astype(str),
+        ufs_cobertas=meta.get("cobertura", {}).get("ufs_hospital", cfg.ufs),
     )
-    meta = storage.ler_json(cfg.dir_saidas / "metadata.json") if (cfg.dir_saidas / "metadata.json").exists() else {}
     tabelas = {
         "fato_fluxo": fato,
         "dim_municipio": dim,

@@ -32,17 +32,23 @@ CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = TRUE ()
 [Fora do município] =
 CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesmo_municipio] = FALSE () ) )
 
-// 2 Residência: Parcela das internações dos moradores feita no próprio município
+// 2 Residência: Parcela das internações dos moradores feita no próprio município. Só para moradores das UFs cujos hospitais entraram nos dados
 [Autossuficiência] =
-DIVIDE ( COALESCE ( [No próprio município], 0 ), [Internações] )
+CALCULATE (
+    DIVIDE ( COALESCE ( [No próprio município], 0 ), [Internações] ),
+    KEEPFILTERS ( dim_residencia[uf_coberta] = TRUE () )
+)
 
 // 2 Residência
 [Em outra UF] =
 CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )
 
-// 2 Residência
+// 2 Residência: Só para moradores das UFs cujos hospitais entraram nos dados
 [Parcela em outra UF] =
-DIVIDE ( COALESCE ( [Em outra UF], 0 ), [Internações] )
+CALCULATE (
+    DIVIDE ( COALESCE ( [Em outra UF], 0 ), [Internações] ),
+    KEEPFILTERS ( dim_residencia[uf_coberta] = TRUE () )
+)
 
 // 2 Residência: Parcela das internações dos moradores selecionados feita em cada destino
 [Parcela dos moradores] =
