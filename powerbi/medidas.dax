@@ -39,6 +39,17 @@ CALCULATE (
     KEEPFILTERS ( dim_residencia[uf_coberta] = TRUE () )
 )
 
+// 2 Residência: Internações de moradores das UFs cujos hospitais entraram nos dados
+[Internações de moradores (UFs cobertas)] =
+CALCULATE ( [Internações], KEEPFILTERS ( dim_residencia[uf_coberta] = TRUE () ) )
+
+// 2 Residência
+[No próprio município (moradores)] =
+IF (
+    NOT ISBLANK ( [Internações de moradores (UFs cobertas)] ),
+    COALESCE ( [No próprio município], 0 )
+)
+
 // 2 Residência
 [Em outra UF] =
 CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )

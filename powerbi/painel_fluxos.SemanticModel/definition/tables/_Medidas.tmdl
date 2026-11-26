@@ -56,6 +56,21 @@ table _Medidas
 		displayFolder: 2 Residência
 		lineageTag: 438d380e-dcf9-598d-9201-60bc9c0e6453
 
+	/// Internações de moradores das UFs cujos hospitais entraram nos dados
+	measure 'Internações de moradores (UFs cobertas)' = CALCULATE ( [Internações], KEEPFILTERS ( dim_residencia[uf_coberta] = TRUE () ) )
+		formatString: #,0
+		displayFolder: 2 Residência
+		lineageTag: 8ad408c7-0d88-54e8-951a-9729361fb01d
+
+	measure 'No próprio município (moradores)' =
+			IF (
+			    NOT ISBLANK ( [Internações de moradores (UFs cobertas)] ),
+			    COALESCE ( [No próprio município], 0 )
+			)
+		formatString: #,0
+		displayFolder: 2 Residência
+		lineageTag: 98f58388-55f7-5ee3-b40e-20be63b621fc
+
 	measure 'Em outra UF' = CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )
 		formatString: #,0
 		displayFolder: 2 Residência

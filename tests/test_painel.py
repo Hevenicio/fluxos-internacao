@@ -142,7 +142,7 @@ def test_paginas_navegacao_e_posicoes():
         assert pos["x"] >= 0 and pos["y"] >= 0 and pos["x"] + pos["width"] <= 1280 and pos["y"] + pos["height"] <= 720, \
             f"{arq.parent.name} fora da página"
         link = v["visual"].get("visualContainerObjects", {}).get("visualLink")
-        if link:
+        if link and link[0]["properties"]["type"]["expr"]["Literal"]["Value"] == "'PageNavigation'":
             destino = link[0]["properties"]["navigationSection"]["expr"]["Literal"]["Value"].strip("'")
             assert destino in pastas, f"{arq.parent.name} aponta para {destino}"
 
@@ -164,3 +164,11 @@ def test_tabelas_sem_nivel_de_drill():
         if v["visual"]["visualType"] == "tableEx":
             for p in v["visual"]["query"]["queryState"]["Values"]["projections"]:
                 assert "active" not in p, arq.parent.name
+
+
+def test_nomes_unicos_por_visual():
+    """Dois campos com o mesmo nativeQueryRef no mesmo visual fazem o Power BI recusar a consulta."""
+    for arq, v in _visuais():
+        for papel in v["visual"].get("query", {}).get("queryState", {}).values():
+            nomes = [p["nativeQueryRef"] for p in papel["projections"]]
+            assert len(nomes) == len(set(nomes)), arq.parent.name

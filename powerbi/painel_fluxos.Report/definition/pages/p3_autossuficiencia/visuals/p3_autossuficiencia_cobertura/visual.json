@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3_autossuficiencia_cobertura",
   "position": {
-    "x": 20,
-    "y": 686,
-    "z": 13000,
+    "x": 16,
+    "y": 684,
+    "z": 17000,
     "height": 26,
-    "width": 1240,
-    "tabOrder": 13000
+    "width": 1248,
+    "tabOrder": 17000
   },
   "visual": {
     "visualType": "card",
@@ -149,7 +149,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }

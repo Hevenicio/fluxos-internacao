@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p4_polos_cab",
   "position": {
-    "x": 640,
-    "y": 48,
-    "z": 6000,
+    "x": 734,
+    "y": 46,
+    "z": 7000,
     "height": 22,
-    "width": 620,
-    "tabOrder": 6000
+    "width": 530,
+    "tabOrder": 7000
   },
   "visual": {
     "visualType": "card",
@@ -149,7 +149,7 @@
             "radius": {
               "expr": {
                 "Literal": {
-                  "Value": "8D"
+                  "Value": "10D"
                 }
               }
             }
