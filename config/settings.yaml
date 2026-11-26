@@ -1,0 +1,53 @@
+# Configuração do projeto fluxos-internacao
+# Edite este arquivo para mudar o período, as UFs e o estudo de caso.
+
+periodo:
+  # Anos de INTERNAÇÃO (pela data de internação, não pela competência do arquivo).
+  anos: [2024]
+  # Uma AIH de dezembro pode ser apresentada em janeiro ou fevereiro do ano seguinte.
+  # Por isso, para cada ano, também são lidos os primeiros N meses de competência do ano seguinte.
+  # Se esses arquivos ainda não existirem no FTP, o ano é marcado como preliminar.
+  meses_extras: 3
+
+# UFs dos HOSPITAIS. Os arquivos RD do SIH são separados pela UF onde a internação aconteceu.
+# Para o estudo de caso Entorno -> DF bastam DF e GO. Para o Brasil inteiro, use a lista completa:
+# [AC, AL, AM, AP, BA, CE, DF, ES, GO, MA, MG, MS, MT, PA, PB, PE, PI, PR, RJ, RN, RO, RR, RS, SC, SE, SP, TO]
+ufs: [DF, GO]
+
+contagem:
+  # Campo IDENT da AIH: 1 = principal, 3 = continuação, 5 = longa permanência.
+  # Contar só as principais evita contar a mesma internação mais de uma vez.
+  ident_validos: [1]
+  # A mesma AIH pode reaparecer em outra competência (reapresentação). Fica a última.
+  deduplicar_aih: true
+
+estudo_caso:
+  nome: "Entorno -> DF"
+  # Municípios de residência (origem). Sem geocode, o nome é resolvido na API do IBGE.
+  origens:
+    - {nome: "Águas Lindas de Goiás", uf: GO}
+    - {nome: "Alexânia", uf: GO}
+    - {nome: "Cidade Ocidental", uf: GO}
+    - {nome: "Cocalzinho de Goiás", uf: GO}
+    - {nome: "Cristalina", uf: GO}
+    - {nome: "Formosa", uf: GO}
+    - {nome: "Luziânia", uf: GO}
+    - {nome: "Novo Gama", uf: GO}
+    - {nome: "Padre Bernardo", uf: GO}
+    - {nome: "Planaltina", uf: GO}
+    - {nome: "Santo Antônio do Descoberto", uf: GO}
+    - {nome: "Valparaíso de Goiás", uf: GO}
+  # Municípios de internação (destino).
+  destinos:
+    - {nome: "Brasília", uf: DF, geocode: 5300108}
+
+ftp:
+  host: ftp.datasus.gov.br
+  pasta: /dissemin/publicos/SIHSUS/200801_/Dados
+  tentativas: 4             # por arquivo, com espera crescente
+  espera_segundos: 5
+  timeout_segundos: 120
+
+caminhos:
+  dados: data
+  saidas: outputs

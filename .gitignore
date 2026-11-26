@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Dados do DATASUS e do IBGE: baixados e gerados localmente
+data/raw/*
+data/processed/*
+data/ref/*
+data/demo/
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/ref/.gitkeep
+
+# Saídas
+outputs/*
+!outputs/.gitkeep
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
