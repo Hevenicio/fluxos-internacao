@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3_autossuficiencia_f_uf_dim_res",
   "position": {
-    "x": 512,
+    "x": 541,
     "y": 84,
     "z": 11000,
     "height": 80,
-    "width": 150,
+    "width": 93,
     "tabOrder": 11000
   },
   "visual": {
@@ -61,7 +61,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'UF de residência'"
+                  "Value": "'UF'"
                 }
               }
             },
@@ -234,14 +234,14 @@
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             }

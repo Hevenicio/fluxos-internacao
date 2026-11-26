@@ -131,7 +131,7 @@ final; para refazer só essas tabelas, rode `python -m fluxos_sus exportar-power
 |---|---|
 | Entorno → DF | Onde se internam os moradores de cada município do Entorno: no DF, no próprio município ou em outro; e quanto do que o DF interna vem de cada um |
 | Fluxos | Para um município ou UF de residência, os destinos dos moradores e os maiores fluxos entre municípios |
-| Autossuficiência | Parcela das internações feita no próprio município, por UF e por município |
+| Autossuficiência | Parcela das internações feita no próprio município: quantos municípios ficam em cada faixa, por UF e por município |
 | Polos | Municípios que mais internam pacientes de outros municípios |
 | Dados e método | Fontes, regras de contagem, limitações e o que cada regra removeu |
 

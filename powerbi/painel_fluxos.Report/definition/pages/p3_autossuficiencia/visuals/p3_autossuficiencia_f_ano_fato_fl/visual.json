@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3_autossuficiencia_f_ano_fato_fl",
   "position": {
-    "x": 208,
+    "x": 226,
     "y": 84,
     "z": 9000,
     "height": 80,
-    "width": 130,
+    "width": 93,
     "tabOrder": 9000
   },
   "visual": {
@@ -234,14 +234,14 @@
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             }

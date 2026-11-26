@@ -50,6 +50,22 @@ IF (
     COALESCE ( [No próprio município], 0 )
 )
 
+// 2 Residência: Municípios de residência cuja autossuficiência está na faixa (só UFs cobertas)
+[Municípios na faixa] =
+VAR inicio = MIN ( faixa_autossuficiencia[inicio] )
+VAR fim = MAX ( faixa_autossuficiencia[fim] )
+RETURN
+    COALESCE (
+        COUNTROWS (
+            FILTER (
+                VALUES ( dim_residencia[cod6] ),
+                VAR a = [Autossuficiência]
+                RETURN NOT ISBLANK ( a ) && a >= inicio && a < fim
+            )
+        ),
+        0
+    )
+
 // 2 Residência
 [Em outra UF] =
 CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )

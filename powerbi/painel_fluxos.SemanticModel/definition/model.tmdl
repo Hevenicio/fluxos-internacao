@@ -16,5 +16,6 @@ ref table dim_internacao
 ref table dim_complexidade
 ref table fato_qualidade
 ref table info_execucao
+ref table faixa_autossuficiencia
 ref table _Medidas
 

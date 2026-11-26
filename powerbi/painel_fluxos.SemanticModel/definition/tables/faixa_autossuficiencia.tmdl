@@ -1,0 +1,50 @@
+/// Faixas de autossuficiência para contar municípios (tabela calculada, sem relação)
+table faixa_autossuficiencia
+	lineageTag: af8f4272-0987-54ef-857b-ef51e379e23e
+
+	column faixa
+		dataType: string
+		lineageTag: f9ea5b23-a167-534d-b095-92a202385ab4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [faixa]
+		sortByColumn: ordem
+
+	column ordem
+		dataType: int64
+		isHidden
+		lineageTag: 056d7bb6-5618-5da2-86bb-4d9eb5617665
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ordem]
+
+	column inicio
+		dataType: double
+		isHidden
+		lineageTag: 4678eefb-89d6-5e9e-a3c7-050eec512105
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [inicio]
+
+	column fim
+		dataType: double
+		isHidden
+		lineageTag: c3b37c1b-e776-5ec8-8e35-eadf12f91121
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [fim]
+
+	partition faixa_autossuficiencia = calculated
+		mode: import
+		source =
+				DATATABLE (
+				    "faixa", STRING, "ordem", INTEGER, "inicio", DOUBLE, "fim", DOUBLE,
+				    {
+				        { "Menos de 20%", 1, 0, 0.2 },
+				        { "20% a 40%", 2, 0.2, 0.4 },
+				        { "40% a 60%", 3, 0.4, 0.6 },
+				        { "60% a 80%", 4, 0.6, 0.8 },
+				        { "80% ou mais", 5, 0.8, 1.01 }
+				    }
+				)
+

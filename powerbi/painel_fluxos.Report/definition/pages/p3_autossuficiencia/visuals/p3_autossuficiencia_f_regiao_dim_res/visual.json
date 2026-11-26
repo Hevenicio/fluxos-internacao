@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3_autossuficiencia_f_regiao_dim_res",
   "position": {
-    "x": 350,
+    "x": 331,
     "y": 84,
     "z": 10000,
     "height": 80,
-    "width": 150,
+    "width": 198,
     "tabOrder": 10000
   },
   "visual": {
@@ -234,14 +234,14 @@
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             }

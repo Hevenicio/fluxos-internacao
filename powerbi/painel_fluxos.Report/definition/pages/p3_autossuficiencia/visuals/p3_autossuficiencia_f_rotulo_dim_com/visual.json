@@ -6,7 +6,7 @@
     "y": 84,
     "z": 8000,
     "height": 80,
-    "width": 180,
+    "width": 198,
     "tabOrder": 8000
   },
   "visual": {
@@ -234,14 +234,14 @@
             "left": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             },
             "right": {
               "expr": {
                 "Literal": {
-                  "Value": "12D"
+                  "Value": "10D"
                 }
               }
             }

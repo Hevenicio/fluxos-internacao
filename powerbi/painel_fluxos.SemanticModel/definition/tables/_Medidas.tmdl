@@ -71,6 +71,25 @@ table _Medidas
 		displayFolder: 2 Residência
 		lineageTag: 98f58388-55f7-5ee3-b40e-20be63b621fc
 
+	/// Municípios de residência cuja autossuficiência está na faixa (só UFs cobertas)
+	measure 'Municípios na faixa' =
+			VAR inicio = MIN ( faixa_autossuficiencia[inicio] )
+			VAR fim = MAX ( faixa_autossuficiencia[fim] )
+			RETURN
+			    COALESCE (
+			        COUNTROWS (
+			            FILTER (
+			                VALUES ( dim_residencia[cod6] ),
+			                VAR a = [Autossuficiência]
+			                RETURN NOT ISBLANK ( a ) && a >= inicio && a < fim
+			            )
+			        ),
+			        0
+			    )
+		formatString: #,0
+		displayFolder: 2 Residência
+		lineageTag: 66c2ba7b-13ca-58f7-ad42-73cc0495eeeb
+
 	measure 'Em outra UF' = CALCULATE ( [Internações], KEEPFILTERS ( fato_fluxo[mesma_uf] = FALSE () ) )
 		formatString: #,0
 		displayFolder: 2 Residência
