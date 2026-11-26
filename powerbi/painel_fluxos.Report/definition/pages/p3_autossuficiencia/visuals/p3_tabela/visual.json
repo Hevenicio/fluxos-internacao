@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p3_tabela",
   "position": {
-    "x": 556,
+    "x": 736,
     "y": 176,
     "z": 17000,
     "height": 500,
-    "width": 708,
+    "width": 528,
     "tabOrder": 17000
   },
   "visual": {
@@ -43,7 +43,7 @@
               },
               "queryRef": "_Medidas.Internações de moradores (UFs cobertas)",
               "nativeQueryRef": "Internações de moradores (UFs cobertas)",
-              "displayName": "Internações dos moradores"
+              "displayName": "Internações"
             },
             {
               "field": {
@@ -125,7 +125,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
@@ -216,7 +216,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             },
