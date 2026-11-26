@@ -26,8 +26,9 @@ estão no fim deste arquivo.
 | IBGE, API de localidades | Nomes e códigos dos municípios | `servicodados.ibge.gov.br`, com cache em `data/ref/` |
 
 Cada arquivo RD é um mês de competência de uma UF de hospital: `RDGO2403.dbc` traz as AIHs
-apresentadas em março de 2024 por hospitais de Goiás. O formato `.dbc` é um DBF comprimido,
-lido com o [pyreaddbc](https://pypi.org/project/pyreaddbc/).
+apresentadas em março de 2024 por hospitais de Goiás. O formato `.dbc` é um DBF comprimido: o
+[pyreaddbc](https://pypi.org/project/pyreaddbc/) descomprime e o projeto lê do DBF só as colunas
+que usa, como texto, do jeito que estão gravadas.
 
 O FTP do DATASUS só aceita conexões vindas do Brasil.
 

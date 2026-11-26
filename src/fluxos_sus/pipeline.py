@@ -27,7 +27,7 @@ from fluxos_sus.matriz import (
     resumo_cobertura,
 )
 from fluxos_sus.preparar import Leitor, baixar, carregar_internacoes, cliente_ftp, preparar
-from fluxos_sus.regras import OBRIGATORIAS
+from fluxos_sus.regras import OBRIGATORIAS, aplicar_regras
 
 log = logging.getLogger(__name__)
 
@@ -38,17 +38,16 @@ def verificar(cfg: Config) -> bool:
     """Testa o leitor de .dbc, o acesso ao FTP e a leitura de um arquivo pequeno (Acre, janeiro)."""
     ok = True
     try:
-        import pyreaddbc  # noqa: F401
+        from pyreaddbc import dbc2dbf  # noqa: F401
 
-        print("[ok] leitor de .dbc: pyreaddbc")
+        print("[ok] descompressor de .dbc: pyreaddbc")
     except ImportError:
         try:
             import datasus_dbc  # noqa: F401
-            import dbfread  # noqa: F401
 
-            print("[ok] leitor de .dbc: datasus-dbc + dbfread")
+            print("[ok] descompressor de .dbc: datasus-dbc")
         except ImportError:
-            print("[erro] nenhum leitor de .dbc. Rode: pip install pyreaddbc")
+            print("[erro] nenhum descompressor de .dbc. Rode: pip install pyreaddbc")
             ok = False
 
     cliente = cliente_ftp(dataclasses.replace(cfg, ftp_tentativas=2))
@@ -74,9 +73,27 @@ def verificar(cfg: Config) -> bool:
                     print(f"[erro] {arquivo} sem as colunas {faltam}")
                     return False
                 print(f"[ok] leitura: {len(df)} linhas, {df.shape[1]} colunas")
+                ok = _conferir_formato(df)
+                _, rel = aplicar_regras(df, ano, "AC")
+                print(f"[ok] regras (internações de {ano} neste arquivo): {rel.como_dict()}")
             return ok
     print(f"[erro] nenhum arquivo RDAC de janeiro de {cfg.anos[-1]} ou {cfg.anos[-1] - 1} no FTP")
     return False
+
+
+FORMATOS = {"DT_INTER": r"\d{8}", "MUNIC_RES": r"\d{6}", "MUNIC_MOV": r"\d{6}", "IDENT": r"\d"}
+
+
+def _conferir_formato(df: pd.DataFrame) -> bool:
+    """Confere se as colunas-chave vieram no formato esperado (sinal de que a leitura está certa)."""
+    ok = True
+    for coluna, padrao in FORMATOS.items():
+        bate = df[coluna].str.fullmatch(padrao).fillna(False).mean()
+        exemplo = df[coluna].dropna().iloc[0] if df[coluna].notna().any() else "vazio"
+        situacao = "ok" if bate >= 0.99 else "erro"
+        ok = ok and situacao == "ok"
+        print(f"[{situacao}] {coluna}: {bate:.1%} no formato {padrao} (ex.: {exemplo})")
+    return ok
 
 
 def _tabela_nomes(cfg: Config, codigos: pd.Series) -> pd.DataFrame | None:

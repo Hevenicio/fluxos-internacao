@@ -1,7 +1,10 @@
 """Leitura dos arquivos .dbc do DATASUS (DBF comprimido).
 
-Usa o pyreaddbc (tem wheels para Windows, Linux e macOS ARM). Se ele não estiver instalado,
-tenta o datasus-dbc para descomprimir e o dbfread para ler o DBF.
+Dois passos:
+1. descomprimir o .dbc em .dbf com o pyreaddbc (tem wheels para Windows, Linux e macOS);
+   sem ele, tenta o datasus-dbc;
+2. ler o .dbf com o leitor deste módulo, que pega só as colunas pedidas e devolve tudo como
+   texto, do jeito que está gravado no arquivo (datas como AAAAMMDD, códigos com zeros à esquerda).
 """
 
 from __future__ import annotations
@@ -9,33 +12,77 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ENCODING = "iso-8859-1"
 
 
-def _ler_pyreaddbc(caminho: Path) -> pd.DataFrame:
-    import pyreaddbc
+def _descomprimir(dbc: Path, dbf: Path) -> None:
+    erros = []
+    try:
+        from pyreaddbc import dbc2dbf
 
-    return pyreaddbc.read_dbc(str(caminho), encoding=ENCODING)
+        dbc2dbf(str(dbc), str(dbf))
+        return
+    except ImportError as e:
+        erros.append(f"pyreaddbc: {e}")
+    try:
+        import datasus_dbc
+
+        datasus_dbc.decompress(str(dbc), str(dbf))
+        return
+    except ImportError as e:
+        erros.append(f"datasus-dbc: {e}")
+    raise ImportError(
+        "Nenhum descompressor de .dbc instalado. Instale com `pip install pyreaddbc` "
+        "(ou `pip install datasus-dbc`). Detalhes: " + "; ".join(erros)
+    )
 
 
-def _ler_datasus_dbc(caminho: Path) -> pd.DataFrame:
-    import datasus_dbc
-    from dbfread import DBF
+def campos_dbf(cabecalho: bytes) -> list[tuple[str, str, int, int]]:
+    """(nome, tipo, posição no registro, tamanho) de cada campo, a partir do cabeçalho do DBF."""
+    tam_cabecalho = int.from_bytes(cabecalho[8:10], "little")
+    campos, pos, inicio = [], 32, 1  # o byte 0 de cada registro marca exclusão
+    while pos + 32 <= tam_cabecalho and cabecalho[pos] != 0x0D:
+        d = cabecalho[pos:pos + 32]
+        nome = d[:11].split(b"\x00")[0].decode("ascii", "replace").strip().upper()
+        tamanho = d[16]
+        campos.append((nome, chr(d[11]), inicio, tamanho))
+        inicio += tamanho
+        pos += 32
+    return campos
 
-    with tempfile.TemporaryDirectory() as tmp:
-        dbf = Path(tmp) / (caminho.stem + ".dbf")
-        datasus_dbc.decompress(str(caminho), str(dbf))
-        tabela = DBF(str(dbf), encoding=ENCODING, char_decode_errors="replace")
-        return pd.DataFrame(iter(tabela))
 
+def ler_dbf(caminho: str | Path, colunas: list[str] | None = None) -> pd.DataFrame:
+    """Lê um .dbf e devolve as `colunas` pedidas que existirem, como texto sem espaços nas pontas.
 
-def _texto(serie: pd.Series) -> pd.Series:
-    """Colunas vêm como bytes ou texto, às vezes com espaços; tudo vira texto limpo."""
-    if serie.dtype == object:
-        serie = serie.map(lambda v: v.decode(ENCODING, "replace") if isinstance(v, bytes) else v)
-    return serie.astype("string").str.strip()
+    Registros marcados como excluídos ficam de fora. Os registros têm tamanho fixo, então cada
+    coluna é recortada de uma vez com numpy, sem percorrer linha por linha.
+    """
+    dados = Path(caminho).read_bytes()
+    n_declarado = int.from_bytes(dados[4:8], "little")
+    tam_cabecalho = int.from_bytes(dados[8:10], "little")
+    tam_registro = int.from_bytes(dados[10:12], "little")
+    campos = campos_dbf(dados[:tam_cabecalho])
+    soma = 1 + sum(c[3] for c in campos)
+    if soma != tam_registro:
+        raise ValueError(f"{caminho}: campos somam {soma} bytes, mas o registro tem {tam_registro}")
+
+    n = min(n_declarado, (len(dados) - tam_cabecalho) // tam_registro)
+    registros = np.frombuffer(dados, dtype=np.uint8, count=n * tam_registro, offset=tam_cabecalho)
+    registros = registros.reshape(n, tam_registro)
+    registros = registros[registros[:, 0] != ord("*")]
+
+    pedidas = None if colunas is None else {c.upper() for c in colunas}
+    saida = {}
+    for nome, _tipo, inicio, tamanho in campos:
+        if pedidas is not None and nome not in pedidas:
+            continue
+        bloco = np.ascontiguousarray(registros[:, inicio:inicio + tamanho]).view(f"S{tamanho}").ravel()
+        saida[nome] = pd.Series(bloco, dtype=object).str.decode(ENCODING, "replace").str.strip().astype("string")
+    ordem = list(saida) if colunas is None else [c.upper() for c in colunas if c.upper() in saida]
+    return pd.DataFrame(saida, columns=ordem)
 
 
 def ler_dbc(caminho: str | Path, colunas: list[str] | None = None) -> pd.DataFrame:
@@ -43,19 +90,7 @@ def ler_dbc(caminho: str | Path, colunas: list[str] | None = None) -> pd.DataFra
     caminho = Path(caminho)
     if not caminho.exists():
         raise FileNotFoundError(caminho)
-    erros = []
-    for leitor in (_ler_pyreaddbc, _ler_datasus_dbc):
-        try:
-            df = leitor(caminho)
-            break
-        except ImportError as e:
-            erros.append(str(e))
-    else:
-        raise ImportError(
-            "Nenhum leitor de .dbc instalado. Instale com `pip install pyreaddbc` "
-            "(ou `pip install datasus-dbc dbfread`). Detalhes: " + "; ".join(erros)
-        )
-    df.columns = [str(c).upper().strip() for c in df.columns]
-    if colunas is not None:
-        df = df[[c for c in colunas if c in df.columns]]
-    return df.apply(_texto)
+    with tempfile.TemporaryDirectory() as tmp:
+        dbf = Path(tmp) / (caminho.stem + ".dbf")
+        _descomprimir(caminho, dbf)
+        return ler_dbf(dbf, colunas)

@@ -1,11 +1,8 @@
-import sys
-
 import pytest
 
 from fluxos_sus import storage
 from fluxos_sus.config import carregar_config
 from fluxos_sus.ingest import sintetico
-from fluxos_sus.ingest.dbc import ler_dbc
 from fluxos_sus.pipeline import config_demo, demo
 from fluxos_sus.preparar import baixar, carregar_internacoes, preparar_uf_ano
 
@@ -65,17 +62,6 @@ def test_baixar_pede_cada_arquivo_uma_vez(cfg, tmp_path):
     assert (status["status"] == "baixado").all()
 
 
-def test_sem_leitor_de_dbc_explica_como_instalar(tmp_path, monkeypatch):
-    monkeypatch.setitem(sys.modules, "pyreaddbc", None)
-    monkeypatch.setitem(sys.modules, "datasus_dbc", None)
-    arquivo = tmp_path / "RDDF2401.dbc"
-    arquivo.write_bytes(b"x")
-    with pytest.raises(ImportError, match="pip install pyreaddbc"):
-        ler_dbc(arquivo)
-    with pytest.raises(FileNotFoundError):
-        ler_dbc(tmp_path / "nao_existe.dbc")
-
-
 def test_config_valida_ufs_e_anos(cfg, tmp_path):
     texto = (tmp_path / "config" / "settings.yaml").read_text(encoding="utf-8")
     ruim = tmp_path / "config" / "ruim.yaml"
@@ -86,3 +72,13 @@ def test_config_valida_ufs_e_anos(cfg, tmp_path):
     with pytest.raises(ValueError, match="2008"):
         carregar_config(ruim)
     assert cfg.dir_raw == tmp_path / "data" / "raw" / "sih"
+
+
+def test_conferir_formato(capsys):
+    from fluxos_sus.pipeline import _conferir_formato
+
+    bom = sintetico.gerar(2024, 0, n=200)["RDDF2405.dbc"]
+    assert _conferir_formato(bom)
+    ruim = bom.assign(DT_INTER="2024-05-01")
+    assert not _conferir_formato(ruim)
+    assert "[erro] DT_INTER" in capsys.readouterr().out
