@@ -6,6 +6,7 @@
     python -m fluxos_sus matriz      # matriz origem-destino e estudo de caso (outputs/)
     python -m fluxos_sus executar    # baixar + preparar + matriz
     python -m fluxos_sus demo        # tudo acima com DADOS SINTÉTICOS (sem FTP), em outputs/demo
+    python -m fluxos_sus exportar-powerbi   # só refaz as tabelas do painel (outputs/powerbi)
 
     --ufs todas --anos 2024          # troca as UFs e os anos do settings.yaml nesta execução
 """
@@ -44,7 +45,8 @@ def _mostrar_estudo(r: dict, aviso: str | None = None) -> None:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="fluxos_sus", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("comando", choices=["verificar", "baixar", "preparar", "matriz", "executar", "demo"])
+    ap.add_argument("comando", choices=["verificar", "baixar", "preparar", "matriz", "executar", "demo",
+                                        "exportar-powerbi"])
     ap.add_argument("--config", default=None, help="caminho do settings.yaml")
     ap.add_argument("--ufs", default=None,
                     help='UFs de hospital, substituindo as do settings.yaml: "DF,GO" ou "todas"')
@@ -84,6 +86,11 @@ def main(argv=None) -> None:
         r = pipeline.executar(cfg, refazer=args.refazer)
         print(f"Tabelas gravadas em {cfg.dir_saidas}")
         _mostrar_estudo(r)
+    elif args.comando == "exportar-powerbi":
+        arquivos = pipeline.exportar_powerbi(cfg)
+        print(f"Tabelas do painel gravadas em {cfg.dir_saidas / 'powerbi'}:")
+        for nome in arquivos:
+            print(f"  {nome}")
     elif args.comando == "demo":
         r = pipeline.demo(cfg)
         print(f"Tabelas sintéticas gravadas em {r['cfg'].dir_saidas}")

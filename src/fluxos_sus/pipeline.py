@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from fluxos_sus import storage
+from fluxos_sus import powerbi, storage
 from fluxos_sus.config import Config
 from fluxos_sus.estudo_caso import estudo_caso
 from fluxos_sus.ingest import sintetico
@@ -113,8 +113,26 @@ def _gravar_csv_excel(df: pd.DataFrame, caminho: Path) -> Path:
     return caminho
 
 
-def gerar_saidas(cfg: Config, municipios: pd.DataFrame | None = None, fonte: str = "ftp_datasus") -> dict:
-    """Matriz origem-destino, autossuficiência, atração e estudo de caso, gravados em outputs/."""
+def _origens_destinos(cfg: Config, municipios: pd.DataFrame | None) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Municípios do estudo de caso. Os que vêm só pelo nome precisam da tabela do IBGE."""
+    ref = municipios if municipios is not None else tabela_municipios(
+        {m["uf"] for m in cfg.origens + cfg.destinos}, cfg.dir_ref / "municipios.csv")
+    return resolver(cfg.origens, ref), resolver(cfg.destinos, ref)
+
+
+def exportar_powerbi(cfg: Config, municipios: pd.DataFrame | None = None,
+                     buscar_coordenadas=powerbi._buscar_malha) -> dict:
+    """Tabelas do painel a partir das saídas já gravadas (outputs/matriz_od e metadata.json)."""
+    if municipios is None:
+        matriz = storage.ler(cfg.dir_saidas / "matriz_od", dtype={"mun_res": "string", "mun_int": "string"})
+        municipios = _tabela_nomes(cfg, pd.concat([matriz["mun_res"], matriz["mun_int"]]))
+    origens, destinos = _origens_destinos(cfg, municipios)
+    return powerbi.exportar(cfg, municipios, origens, destinos, buscar_coordenadas)
+
+
+def gerar_saidas(cfg: Config, municipios: pd.DataFrame | None = None, fonte: str = "ftp_datasus",
+                 buscar_coordenadas=powerbi._buscar_malha) -> dict:
+    """Matriz origem-destino, autossuficiência, atração, estudo de caso e tabelas do painel."""
     cfg.dir_saidas.mkdir(parents=True, exist_ok=True)
     # Uma UF de hospital e um ano por vez: o Brasil inteiro não precisa caber na memória
     partes = [
@@ -128,11 +146,7 @@ def gerar_saidas(cfg: Config, municipios: pd.DataFrame | None = None, fonte: str
 
     if municipios is None:
         municipios = _tabela_nomes(cfg, pd.concat([matriz["mun_res"], matriz["mun_int"]]))
-    # As origens e destinos do estudo de caso precisam do IBGE quando vêm só pelo nome
-    ref = municipios if municipios is not None else tabela_municipios(
-        {m["uf"] for m in cfg.origens + cfg.destinos}, cfg.dir_ref / "municipios.csv")
-    origens = resolver(cfg.origens, ref)
-    destinos = resolver(cfg.destinos, ref)
+    origens, destinos = _origens_destinos(cfg, municipios)
 
     saidas = {
         "matriz_od": matriz,
@@ -162,7 +176,8 @@ def gerar_saidas(cfg: Config, municipios: pd.DataFrame | None = None, fonte: str
         },
         cfg.dir_saidas / "metadata.json",
     )
-    return {"saidas": saidas, "cobertura": cobertura, "preliminar": preliminares}
+    painel = powerbi.exportar(cfg, municipios, origens, destinos, buscar_coordenadas)
+    return {"saidas": saidas, "cobertura": cobertura, "preliminar": preliminares, "powerbi": painel}
 
 
 def executar(cfg: Config, refazer: bool = False) -> dict:
@@ -190,7 +205,7 @@ def demo(cfg: Config, ler: Leitor | None = None) -> dict:
     cfg.criar_diretorios()
     ler = ler or sintetico.leitor(sintetico.gerar(2024, cfg.meses_extras))
     resumo = preparar(cfg, ler=ler)
-    r = gerar_saidas(cfg, municipios=sintetico.MUNICIPIOS_DEMO, fonte="sintetico")
+    r = gerar_saidas(cfg, municipios=sintetico.MUNICIPIOS_DEMO, fonte="sintetico", buscar_coordenadas=None)
     r["preparacao"] = resumo
     r["cfg"] = cfg
     return r
