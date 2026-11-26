@@ -5,7 +5,7 @@
     "x": 16,
     "y": 176,
     "z": 15000,
-    "height": 244,
+    "height": 200,
     "width": 408,
     "tabOrder": 15000
   },
@@ -394,7 +394,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Quantos municípios internam os moradores em casa'"
+                  "Value": "'Municípios por faixa de autossuficiência'"
                 }
               }
             },

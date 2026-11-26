@@ -2,11 +2,11 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
   "name": "p4_tabela",
   "position": {
-    "x": 436,
+    "x": 646,
     "y": 176,
     "z": 16000,
     "height": 500,
-    "width": 828,
+    "width": 618,
     "tabOrder": 16000
   },
   "visual": {
@@ -28,7 +28,7 @@
               },
               "queryRef": "dim_internacao.municipio",
               "nativeQueryRef": "municipio",
-              "displayName": "Município do hospital"
+              "displayName": "Município"
             },
             {
               "field": {
@@ -43,7 +43,7 @@
               },
               "queryRef": "_Medidas.Internações",
               "nativeQueryRef": "Internações",
-              "displayName": "Internações feitas"
+              "displayName": "Internações"
             },
             {
               "field": {
@@ -58,7 +58,7 @@
               },
               "queryRef": "_Medidas.Internações de não residentes",
               "nativeQueryRef": "Internações de não residentes",
-              "displayName": "De não residentes"
+              "displayName": "De fora"
             },
             {
               "field": {
@@ -73,7 +73,7 @@
               },
               "queryRef": "_Medidas.Parcela de não residentes",
               "nativeQueryRef": "Parcela de não residentes",
-              "displayName": "Parcela de fora"
+              "displayName": "% de fora"
             },
             {
               "field": {
@@ -88,7 +88,7 @@
               },
               "queryRef": "_Medidas.Permanência média (dias)",
               "nativeQueryRef": "Permanência média (dias)",
-              "displayName": "Permanência (dias)"
+              "displayName": "Dias (média)"
             }
           ]
         }
