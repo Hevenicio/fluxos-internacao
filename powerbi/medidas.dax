@@ -138,11 +138,15 @@ CALCULATE ( [Caso: parcela no destino], KEEPFILTERS ( dim_complexidade[complexid
 SELECTEDVALUE ( info_execucao[aviso_cobertura] )
 
 // 5 Textos
-[Texto cabeçalho] =
+[Texto fonte] =
 VAR g = SELECTEDVALUE ( info_execucao[gerado_em] )
 VAR anos = SELECTEDVALUE ( info_execucao[anos] )
 VAR fonte = IF ( SELECTEDVALUE ( info_execucao[fonte] ) = "sintetico", "dados sintéticos", "SIH/SUS" )
 RETURN "Internações de " & anos & " · " & fonte & " · atualizado em " & MID ( g, 9, 2 ) & "/" & MID ( g, 6, 2 ) & "/" & LEFT ( g, 4 )
+
+// 5 Textos: Linha do rodapé de todas as páginas: período, fonte, data da rodada e UFs incluídas
+[Texto rodapé] =
+[Texto fonte] & "   ·   " & [Texto cobertura]
 
 // 5 Textos
 [Texto UFs incluídas] =

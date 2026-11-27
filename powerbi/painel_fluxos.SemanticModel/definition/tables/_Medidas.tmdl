@@ -186,13 +186,18 @@ table _Medidas
 		displayFolder: 5 Textos
 		lineageTag: 197b0368-3d08-5be0-9fb0-9ef81bbcdc05
 
-	measure 'Texto cabeçalho' =
+	measure 'Texto fonte' =
 			VAR g = SELECTEDVALUE ( info_execucao[gerado_em] )
 			VAR anos = SELECTEDVALUE ( info_execucao[anos] )
 			VAR fonte = IF ( SELECTEDVALUE ( info_execucao[fonte] ) = "sintetico", "dados sintéticos", "SIH/SUS" )
 			RETURN "Internações de " & anos & " · " & fonte & " · atualizado em " & MID ( g, 9, 2 ) & "/" & MID ( g, 6, 2 ) & "/" & LEFT ( g, 4 )
 		displayFolder: 5 Textos
-		lineageTag: d24dfb2b-41f9-5cf1-9bae-54c5c7da3aca
+		lineageTag: aae19bf7-5cfb-50fe-a12a-8219080b4c9b
+
+	/// Linha do rodapé de todas as páginas: período, fonte, data da rodada e UFs incluídas
+	measure 'Texto rodapé' = [Texto fonte] & "   ·   " & [Texto cobertura]
+		displayFolder: 5 Textos
+		lineageTag: 0dd8d273-5634-5607-a6eb-50cdf79cbfee
 
 	measure 'Texto UFs incluídas' =
 			VAR n = SELECTEDVALUE ( info_execucao[n_ufs_hospital] )
