@@ -24,8 +24,7 @@ fim deste arquivo.
 ## Resultados de 2024
 
 Contagem deste projeto, com as regras descritas mais abaixo (AIH principal, ano pela data de
-internação). O TabNet conta pelo mês de apresentação da conta, então os totais não batem
-exatamente com os dele.
+internação). Os totais conferem com os do TabNet (veja [Conferência com o TabNet](#conferência-com-o-tabnet)).
 
 - **14,0 milhões de internações** pelo SUS no Brasil. 64,0% foram feitas no município onde o
   paciente mora e 1,3% em outra UF.
@@ -66,6 +65,15 @@ informa quantas linhas cada uma removeu.
 | Município com 6 dígitos; código ignorado (`xx0000`, `000000`, `999999`) fica de fora | Sem origem ou destino não há fluxo; a quantidade removida aparece no relatório |
 
 Se alguma competência ainda não foi publicada no FTP, o ano sai marcado como preliminar.
+
+### Conferência com o TabNet
+
+Os totais de 2024 por UF foram comparados com o TabNet do DATASUS (Morbidade Hospitalar do SUS,
+por local de internação: Internações por Ano atendimento segundo Unidade da Federação, período de
+processamento jan/2024 a set/2026, consultado em 29/11/2026). O TabNet soma 14.035.424 internações
+com data de 2024; este projeto, 14.035.771. A diferença é de 347 internações (0,0025%), e em
+nenhuma UF passa de 0,02%. A comparação por UF está em
+[`docs/validacao_tabnet_2024.csv`](docs/validacao_tabnet_2024.csv).
 
 ## Como usar
 
@@ -181,7 +189,6 @@ As coordenadas dos municípios são o centro do território (malha do IBGE), nã
 ## Próximos passos
 
 - Série de 2010 em diante (o Brasil de 2024 já está processado).
-- Conferência dos totais por UF com o TabNet.
 - Regiões de saúde: `matriz.agregar_regioes` leva a matriz para qualquer divisão a partir de uma
   tabela município → região.
 - Rede de fluxos: grafo dos municípios, detecção de comunidades e comparação das regiões "de fato"
@@ -206,7 +213,7 @@ src/fluxos_sus/
   powerbi.py                tabelas do painel (outputs/powerbi) e coordenadas do IBGE
   pipeline.py               etapas chamadas pela linha de comando
 powerbi/                    painel do Power BI (PBIP), medidas e tema
-docs/img/                   imagens do painel usadas neste README
+docs/                       imagens do painel e conferência dos totais com o TabNet
 tests/                      testes (pytest)
 ```
 
