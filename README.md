@@ -15,8 +15,28 @@ Perguntas que a matriz responde:
 - Como esses fluxos mudam entre atenção básica, média e alta complexidade?
 
 **Estado atual (versão 0.1):** ingestão do FTP do DATASUS, regras de contagem, matriz
-origem-destino, autossuficiência, atração e o estudo de caso Entorno → DF. Os próximos passos
-estão no fim deste arquivo.
+origem-destino, autossuficiência, atração, o estudo de caso Entorno → DF e um painel no Power BI.
+O Brasil inteiro de 2024 já foi processado (27 UFs, 486 arquivos). Os próximos passos estão no
+fim deste arquivo.
+
+![Painel: Entorno → DF](docs/img/painel_entorno.jpg)
+
+## Resultados de 2024
+
+Contagem deste projeto, com as regras descritas mais abaixo (AIH principal, ano pela data de
+internação). O TabNet conta pelo mês de apresentação da conta, então os totais não batem
+exatamente com os dele.
+
+- **14,0 milhões de internações** pelo SUS no Brasil. 64,0% foram feitas no município onde o
+  paciente mora e 1,3% em outra UF.
+- **Metade dos municípios quase não interna em casa.** Dos 5.570, 2.857 fazem menos de 20% das
+  internações dos próprios moradores; só 378 fazem 80% ou mais.
+- **Polos.** Recife é o município que mais recebe pacientes de fora: 221,7 mil internações, 67% do
+  que interna. Depois vêm Belo Horizonte (132,7 mil), São Paulo (126,3 mil) e Salvador (101,3 mil).
+  O maior fluxo entre dois municípios é Jaboatão dos Guararapes → Recife, com 32,2 mil internações.
+- **Entorno do DF.** Os moradores dos 12 municípios do Entorno tiveram 82,6 mil internações; 54,9%
+  delas no DF, o que equivale a 18,5% de tudo o que o DF interna. Em Novo Gama, 92% das internações
+  são no DF; em Formosa, 13,5%; em Alexânia, 3,4%.
 
 ## Dados
 
@@ -135,6 +155,11 @@ final; para refazer só essas tabelas, rode `python -m fluxos_sus exportar-power
 | Polos | Municípios que mais internam pacientes de outros municípios |
 | Dados e método | Fontes, regras de contagem, limitações e o que cada regra removeu |
 
+| | |
+|---|---|
+| ![Fluxos](docs/img/painel_fluxos.jpg) | ![Autossuficiência](docs/img/painel_autossuficiencia.jpg) |
+| ![Polos](docs/img/painel_polos.jpg) | ![Dados e método](docs/img/painel_dados.jpg) |
+
 Ao abrir pela primeira vez, ajuste o parâmetro `PastaDados` (Transformar dados → Editar
 parâmetros) para a pasta `outputs\powerbi\` do projeto no seu computador e atualize.
 
@@ -155,7 +180,8 @@ As coordenadas dos municípios são o centro do território (malha do IBGE), nã
 
 ## Próximos passos
 
-- Brasil inteiro e série de 2010 em diante.
+- Série de 2010 em diante (o Brasil de 2024 já está processado).
+- Conferência dos totais por UF com o TabNet.
 - Regiões de saúde: `matriz.agregar_regioes` leva a matriz para qualquer divisão a partir de uma
   tabela município → região.
 - Rede de fluxos: grafo dos municípios, detecção de comunidades e comparação das regiões "de fato"
@@ -180,6 +206,7 @@ src/fluxos_sus/
   powerbi.py                tabelas do painel (outputs/powerbi) e coordenadas do IBGE
   pipeline.py               etapas chamadas pela linha de comando
 powerbi/                    painel do Power BI (PBIP), medidas e tema
+docs/img/                   imagens do painel usadas neste README
 tests/                      testes (pytest)
 ```
 

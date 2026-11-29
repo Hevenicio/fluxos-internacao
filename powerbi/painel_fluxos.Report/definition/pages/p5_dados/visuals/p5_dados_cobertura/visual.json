@@ -1,9 +1,9 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "p5_dados_cobertura",
   "position": {
     "x": 16,
-    "y": 684,
+    "y": 687,
     "z": 13000,
     "height": 26,
     "width": 1248,

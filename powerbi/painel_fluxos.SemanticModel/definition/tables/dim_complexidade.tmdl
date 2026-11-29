@@ -4,8 +4,8 @@ table dim_complexidade
 
 	column complexidade
 		dataType: string
-		isKey
 		isHidden
+		isKey
 		lineageTag: 819bcb48-4d3c-56de-8d77-281d628a864f
 		summarizeBy: none
 		sourceColumn: complexidade
@@ -31,4 +31,6 @@ table dim_complexidade
 				    Fonte = LerTabela("dim_complexidade")
 				in
 				    Fonte
+
+	annotation PBI_ResultType = Table
 

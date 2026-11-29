@@ -64,3 +64,5 @@ table info_execucao
 				in
 				    Fonte
 
+	annotation PBI_ResultType = Table
+

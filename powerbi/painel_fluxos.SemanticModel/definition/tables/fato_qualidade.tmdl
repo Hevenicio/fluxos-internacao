@@ -77,3 +77,5 @@ table fato_qualidade
 				in
 				    Fonte
 
+	annotation PBI_ResultType = Table
+

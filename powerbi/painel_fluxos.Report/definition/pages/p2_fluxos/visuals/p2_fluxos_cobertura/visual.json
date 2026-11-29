@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "p2_fluxos_cobertura",
   "position": {
-    "x": 16,
-    "y": 684,
-    "z": 16000,
-    "height": 26,
-    "width": 1248,
-    "tabOrder": 16000
+    "x": 16.279115981320349,
+    "y": 687.21125321145189,
+    "z": 15000,
+    "height": 26.744261969312003,
+    "width": 1247.6779605683382,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "card",

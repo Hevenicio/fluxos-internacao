@@ -4,8 +4,8 @@ table dim_internacao
 
 	column cod6
 		dataType: string
-		isKey
 		isHidden
+		isKey
 		lineageTag: adbfd42e-a9de-5104-a9d3-6fb8ee2943ba
 		summarizeBy: none
 		sourceColumn: cod6
@@ -44,16 +44,16 @@ table dim_internacao
 	column lat
 		dataType: double
 		isHidden
-		dataCategory: Latitude
 		lineageTag: 9c5c47a3-c7e8-568c-8943-18173ee6eef3
+		dataCategory: Latitude
 		summarizeBy: none
 		sourceColumn: lat
 
 	column lon
 		dataType: double
 		isHidden
-		dataCategory: Longitude
 		lineageTag: 47a03184-aa5a-5852-b2b1-23d5c72600e5
+		dataCategory: Longitude
 		summarizeBy: none
 		sourceColumn: lon
 
@@ -78,4 +78,6 @@ table dim_internacao
 				    Fonte = LerTabela("dim_municipio")
 				in
 				    Fonte
+
+	annotation PBI_ResultType = Table
 

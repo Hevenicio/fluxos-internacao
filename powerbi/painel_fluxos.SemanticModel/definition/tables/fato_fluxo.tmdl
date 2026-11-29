@@ -84,3 +84,5 @@ table fato_fluxo
 				in
 				    Fonte
 
+	annotation PBI_ResultType = Table
+

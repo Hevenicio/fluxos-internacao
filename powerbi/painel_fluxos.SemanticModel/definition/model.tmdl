@@ -10,12 +10,16 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_QueryOrder = ["dim_complexidade", "dim_internacao", "dim_residencia", "fato_fluxo", "fato_qualidade", "info_execucao", "PastaDados", "LerTabela"]
 
+annotation PBI_ProTooling = ["DevMode"]
+
 ref table fato_fluxo
 ref table dim_residencia
 ref table dim_internacao
 ref table dim_complexidade
 ref table fato_qualidade
 ref table info_execucao
-ref table faixa_autossuficiencia
 ref table _Medidas
+ref table faixa_autossuficiencia
+
+ref cultureInfo pt-BR
 

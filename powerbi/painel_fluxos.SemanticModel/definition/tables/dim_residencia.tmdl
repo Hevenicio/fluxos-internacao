@@ -4,8 +4,8 @@ table dim_residencia
 
 	column cod6
 		dataType: string
-		isKey
 		isHidden
+		isKey
 		lineageTag: eea339f8-e215-5bdd-aa88-a1ee16df9bf1
 		summarizeBy: none
 		sourceColumn: cod6
@@ -44,16 +44,16 @@ table dim_residencia
 	column lat
 		dataType: double
 		isHidden
-		dataCategory: Latitude
 		lineageTag: 6f443f22-49ca-528d-8b2d-5c673f9bd847
+		dataCategory: Latitude
 		summarizeBy: none
 		sourceColumn: lat
 
 	column lon
 		dataType: double
 		isHidden
-		dataCategory: Longitude
 		lineageTag: 719c4a53-601b-55fb-baee-9897938528da
+		dataCategory: Longitude
 		summarizeBy: none
 		sourceColumn: lon
 
@@ -78,4 +78,6 @@ table dim_residencia
 				    Fonte = LerTabela("dim_municipio")
 				in
 				    Fonte
+
+	annotation PBI_ResultType = Table
 

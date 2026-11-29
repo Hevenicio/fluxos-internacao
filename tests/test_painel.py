@@ -32,7 +32,9 @@ def _medidas() -> dict[str, str]:
     blocos = re.split(r"\n\t(?:/// [^\n]*\n\t)?measure ", texto)[1:]
     medidas = {}
     for b in blocos:
-        nome = re.match(r"'([^']+)'", b).group(1)
+        # O Power BI grava o nome entre aspas só quando ele tem espaço ou símbolo
+        m = re.match(r"'([^']+)'|([^\s=]+)", b)
+        nome = m.group(1) or m.group(2)
         expr = b.split("=", 1)[1]
         expr = re.split(r"\n\t\t(?:formatString|displayFolder|lineageTag):", expr)[0]
         medidas[nome] = expr

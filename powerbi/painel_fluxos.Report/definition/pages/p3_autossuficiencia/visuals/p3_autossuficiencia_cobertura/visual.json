@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "p3_autossuficiencia_cobertura",
   "position": {
     "x": 16,
-    "y": 684,
-    "z": 17000,
+    "y": 687,
+    "z": 16000,
     "height": 26,
     "width": 1248,
-    "tabOrder": 17000
+    "tabOrder": 16000
   },
   "visual": {
     "visualType": "card",
